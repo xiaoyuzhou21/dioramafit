@@ -26,6 +26,9 @@ Windows PowerShell：
 irm https://raw.githubusercontent.com/xiaoyuzhou21/dioramafit/main/install.ps1 | iex
 ```
 
+**不想用命令行？** 有[桌面 App](https://github.com/xiaoyuzhou21/dioramafit/releases/tag/app-v0.1.0)：填种子选主题点一下生成（macOS 双架构 / Windows / Linux，未签名，首次打开方式见 Release 说明）。
+
+
 > 不放心 `curl | sh` 很正常：脚本很短，先打开 [install.sh](install.sh) 看完再跑，或者到 [Releases](https://github.com/xiaoyuzhou21/dioramafit/releases) 手动下载对应系统的包并核对 `SHA256SUMS.txt`。装好后运行 `dioramafit --version` 验证。
 
 **让 AI 帮你装**——把这一句话复制给你的 AI agent：

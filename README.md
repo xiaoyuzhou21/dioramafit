@@ -26,6 +26,9 @@ Windows PowerShell:
 irm https://raw.githubusercontent.com/xiaoyuzhou21/dioramafit/main/install.ps1 | iex
 ```
 
+**No command line?** Grab the [desktop app](https://github.com/xiaoyuzhou21/dioramafit/releases/tag/app-v0.1.0): type a seed, pick a theme, click (macOS both archs / Windows / Linux, unsigned — see release notes for first-open steps).
+
+
 > Wary of `curl | sh`? Fair. The script is short — read [install.sh](install.sh) first, or grab the package for your OS from [Releases](https://github.com/xiaoyuzhou21/dioramafit/releases) and check it against `SHA256SUMS.txt`. Verify with `dioramafit --version`.
 
 **Let your AI install it** — paste this one sentence to your AI agent:
