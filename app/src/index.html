@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>dioramafit · 种子微缩岛屿</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <div class="logo"><span class="mark">🏝</span>
+      <div>dioramafit<small>一颗种子，一座微缩岛屿</small></div>
+    </div>
+    <span class="badge">本地生成 · 不联网</span>
+  </header>
+
+  <p id="not-tauri" class="banner" hidden>
+    你现在是在浏览器里看这个界面，点生成是不会真生成东西的——把桌面 App 装上再玩。
+  </p>
+
+  <section class="card controls">
+    <div class="row seed-row">
+      <label class="field grow">
+        <span>种子 <em>同一个种子永远长出同一座岛</em></span>
+        <input id="seed" type="text" inputmode="numeric" autocomplete="off"
+               spellcheck="false" value="42" placeholder="比如 42">
+      </label>
+      <button id="random" type="button" class="btn ghost">🎲 随机来一个</button>
+    </div>
+
+    <fieldset class="themes">
+      <legend>选个主题</legend>
+      <label class="theme">
+        <input type="radio" name="theme" value="harbor-night" checked>
+        <span class="swatch harbor"></span>
+        <b>港湾夜色</b><small>灯塔、码头、亮着的窗</small>
+      </label>
+      <label class="theme">
+        <input type="radio" name="theme" value="forest-day">
+        <span class="swatch forest"></span>
+        <b>森林白天</b><small>大树、花海、小村子</small>
+      </label>
+      <label class="theme">
+        <input type="radio" name="theme" value="desert">
+        <span class="swatch desert"></span>
+        <b>沙漠绿洲</b><small>平顶土房、仙人掌、水井</small>
+      </label>
+      <label class="theme">
+        <input type="radio" name="theme" value="snow">
+        <span class="swatch snow"></span>
+        <b>雪原小村</b><small>雪顶屋、冻岸、雪人</small>
+      </label>
+    </fieldset>
+
+    <div class="row size-row">
+      <label class="field grow">
+        <span>岛的大小 <em>格子数，7 最小、21 最大</em></span>
+        <input id="size" type="range" min="7" max="21" step="1" value="11">
+      </label>
+      <output id="size-out" for="size">11</output>
+    </div>
+
+    <div class="row dir-row">
+      <div class="field grow">
+        <span class="field-label">生成到哪儿</span>
+        <p id="outdir" class="path" title="">下载目录里的 dioramafit 文件夹</p>
+      </div>
+      <button id="pick-dir" type="button" class="btn ghost">换个文件夹</button>
+      <button id="reset-dir" type="button" class="btn ghost" hidden>用回默认</button>
+    </div>
+
+    <button id="generate" type="button" class="btn primary">生成这座岛</button>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+    <p id="error" class="error" role="alert" hidden></p>
+  </section>
+
+  <section id="result" class="card result" hidden>
+    <img id="preview" alt="生成的岛屿预览图">
+    <p id="stats" class="stats"></p>
+    <div class="paths">
+      <p><span>模型 GLB</span><code id="glb-path"></code>
+         <button type="button" class="btn mini copy" data-target="glb-path">复制路径</button></p>
+      <p><span>预览 PNG</span><code id="png-path"></code>
+         <button type="button" class="btn mini copy" data-target="png-path">复制路径</button></p>
+    </div>
+    <div class="row">
+      <button id="open-folder" type="button" class="btn">📂 打开所在文件夹</button>
+      <span class="hint">同一种子+主题再生成会覆盖旧文件，大小不同也一样，想留着先改个名。</span>
+    </div>
+  </section>
+
+  <footer>
+    <p>说实话：这是个方块拼搭的微缩景观小玩具，不是 Blender 替代品，
+       生成的模型也没宣称能拿去 3D 打印。GLB 可以拖进 Blender、Unity、
+       Godot 或者在线 glTF 查看器里转着看。</p>
+    <p>这个 App 没买代码签名证书，第一次打开系统可能会拦一下，
+       README 里写了怎么放行。生成全在本机，不上传任何东西。</p>
+  </footer>
+</main>
+<script src="main.js"></script>
+</body>
+</html>

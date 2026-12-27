@@ -1,0 +1,6 @@
+node_modules/
+src-tauri/target/
+src-tauri/gen/
+# sidecar 二进制由 CI / 本地构建时从根目录 CLI 复制过来，不进仓库
+src-tauri/binaries/dioramafit-*
+.DS_Store
