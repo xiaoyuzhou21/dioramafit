@@ -1,76 +1,76 @@
-[English](README.md) | [简体中文](README.zh-CN.md)
+**🌐 语言 / Language：[简体中文](README.md) | [English](README.en.md)**
 
 # dioramafit
 
-**One seed in, a tiny island diorama out** — a zero-dependency Rust CLI that procedurally generates a miniature island scene and writes it as a GLB model, an isometric PNG preview, and a JSON summary, with MCP and SKILL support for AI agents.
+**给一个种子，还你一座微缩岛屿** —— 一个零依赖的 Rust 命令行工具，用种子程序化生成微缩岛屿景观，输出 GLB 模型、等距 PNG 预览和 JSON 摘要，并提供 MCP 与 SKILL 支持，方便 AI agent 调用。
 
 ```bash
 dioramafit --seed 42 --theme harbor-night -o city.glb --preview city.png --json
 ```
 
-![Harbor at night diorama preview](docs/harbor-night-seed42.png)
-![Forest day diorama preview](docs/forest-day-seed42.png)
-![Desert diorama preview](docs/desert-seed42.png)
-![Autumn diorama preview](docs/autumn-seed42.png)
+![夜港主题微缩岛屿预览](docs/harbor-night-seed42.png)
+![白日森林主题微缩岛屿预览](docs/forest-day-seed42.png)
+![沙漠主题微缩岛屿预览](docs/desert-seed42.png)
+![秋日主题微缩岛屿预览](docs/autumn-seed42.png)
 
-## Install (one line / let your AI do it / manual)
+## 安装（一键 / 让 AI 装 / 手动）
 
-macOS / Linux, one line (detects OS/arch, verifies SHA256, installs to `~/.local/bin`, no sudo):
+macOS / Linux 一行搞定（自动识别系统、校验 SHA256、装到 `~/.local/bin`，不用 sudo）：
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/xiaoyuzhou21/dioramafit/main/install.sh | sh
 ```
 
-Windows PowerShell:
+Windows PowerShell：
 
 ```powershell
 irm https://raw.githubusercontent.com/xiaoyuzhou21/dioramafit/main/install.ps1 | iex
 ```
 
-**No command line?** Grab the [desktop app](https://github.com/xiaoyuzhou21/dioramafit/releases/tag/app-v0.1.0): type a seed, pick a theme, click (macOS both archs / Windows / Linux, unsigned — see release notes for first-open steps).
+**不想用命令行？** 有[桌面 App](https://github.com/xiaoyuzhou21/dioramafit/releases/tag/app-v0.1.0)：填种子选主题点一下生成（macOS 双架构 / Windows / Linux，未签名，首次打开方式见 Release 说明）。
 
 
-> Wary of `curl | sh`? Fair. The script is short — read [install.sh](install.sh) first, or grab the package for your OS from [Releases](https://github.com/xiaoyuzhou21/dioramafit/releases) and check it against `SHA256SUMS.txt`. Verify with `dioramafit --version`.
+> 不放心 `curl | sh` 很正常：脚本很短，先打开 [install.sh](install.sh) 看完再跑，或者到 [Releases](https://github.com/xiaoyuzhou21/dioramafit/releases) 手动下载对应系统的包并核对 `SHA256SUMS.txt`。装好后运行 `dioramafit --version` 验证。
 
-**Let your AI install it** — paste this one sentence to your AI agent:
+**让 AI 帮你装**——把这一句话复制给你的 AI agent：
 
-> Please install dioramafit for me: download the build for my OS from the latest Release at https://github.com/xiaoyuzhou21/dioramafit, verify its SHA256, put it on my PATH, run `dioramafit --version` to verify, then tell me how to use it (in one line: generate a miniature island from a seed: `dioramafit --seed 42 --theme harbor-night`).
+> 请帮我安装 dioramafit：从 https://github.com/xiaoyuzhou21/dioramafit 的最新 Release 下载适合我系统的版本，校验 SHA256，装到 PATH 并运行 `dioramafit --version` 验证，装好告诉我怎么用（一句话：种子生成微缩岛屿：`dioramafit --seed 42 --theme harbor-night`）。
 
-## What it does
+## 它能做什么
 
-- **Seeded generation**: a single integer seed deterministically lays out a miniature island — terrain, water, buildings, trees, and props arranged on a small grid.
-- **GLB output**: the scene is exported as a binary glTF (`.glb`) file you can open in any glTF viewer, game engine, or 3D tool that imports glTF.
-- **Isometric PNG preview**: a rendered preview image so you (or an agent) can see the result without opening a 3D viewer.
-- **JSON summary**: with `--json`, a machine-readable summary of the run (seed, theme, size, and the files written) is printed for scripts and agents.
-- **Agent-ready**: ships with MCP support and a `SKILL.md`, so AI agents can generate dioramas as a tool call instead of shelling out blindly.
-- **Zero dependencies**: a single self-contained Rust binary. No runtime, no assets to download, no network access needed.
+- **种子生成**：一个整数种子即可确定性地生成一座微缩岛屿——地形、水面、建筑、树木与小物件排布在一张小网格上。
+- **GLB 输出**：场景导出为二进制 glTF（`.glb`）文件，可在任何 glTF 查看器、游戏引擎或支持导入 glTF 的 3D 工具中打开。
+- **等距 PNG 预览**：直接渲染一张预览图，不用打开 3D 查看器就能看到效果（agent 也能看图验收）。
+- **JSON 摘要**：加上 `--json` 后，会输出本次运行的机器可读摘要（种子、主题、尺寸、写出的文件），方便脚本和 agent 解析。
+- **为 agent 而备**：内置 MCP 支持并附带 `SKILL.md`，AI agent 可以把生成微缩岛屿当作一次工具调用，而不是盲目拼命令行。
+- **零依赖**：单个自包含的 Rust 二进制文件，无需运行时、无需下载素材、无需联网。
 
-## Install
+## 安装
 
-Download a prebuilt binary from the [Releases](https://github.com/xiaoyuzhou21/dioramafit/releases) page (current version: **v0.1.2**). The v0.1.2 release assets are:
+从 [Releases](https://github.com/xiaoyuzhou21/dioramafit/releases) 页面下载预编译二进制（当前版本：**v0.1.3**）。v0.1.3 的发布资产如下：
 
-| Platform | Asset |
+| 平台 | 资产文件 |
 | --- | --- |
-| Linux (x86_64) | `dioramafit-v0.1.2-linux-x86_64.tar.gz` |
-| Linux (arm64) | `dioramafit-v0.1.2-linux-arm64.tar.gz` |
-| macOS (Apple Silicon, arm64) | `dioramafit-v0.1.2-macos-arm64.tar.gz` |
-| macOS (Intel, x86_64) | `dioramafit-v0.1.2-macos-x86_64.tar.gz` |
-| Windows (x86_64) | `dioramafit-v0.1.2-windows-x86_64.zip` |
-| Offline demo page | `dioramafit-demo.html` |
-| Checksums | `SHA256SUMS.txt` |
+| Linux（x86_64） | `dioramafit-v0.1.3-linux-x86_64.tar.gz` |
+| Linux（arm64） | `dioramafit-v0.1.3-linux-arm64.tar.gz` |
+| macOS（Apple Silicon，arm64） | `dioramafit-v0.1.3-macos-arm64.tar.gz` |
+| macOS（Intel，x86_64） | `dioramafit-v0.1.3-macos-x86_64.tar.gz` |
+| Windows（x86_64） | `dioramafit-v0.1.3-windows-x86_64.zip` |
+| 离线演示页 | `dioramafit-demo.html` |
+| 校验和 | `SHA256SUMS.txt` |
 
-Each archive contains a folder (for example `dioramafit-v0.1.2-linux-x86_64/`) holding the `dioramafit` binary (`dioramafit.exe` on Windows) plus LICENSE and the READMEs. On Linux/macOS:
+每个压缩包内含一个同名文件夹（例如 `dioramafit-v0.1.3-linux-x86_64/`），里面是 `dioramafit` 二进制（Windows 为 `dioramafit.exe`）及 LICENSE 与中英 README。Linux/macOS 上：
 
 ```bash
-tar -xzf dioramafit-v0.1.2-linux-x86_64.tar.gz
-cd dioramafit-v0.1.2-linux-x86_64
+tar -xzf dioramafit-v0.1.3-linux-x86_64.tar.gz
+cd dioramafit-v0.1.3-linux-x86_64
 chmod +x ./dioramafit
 ./dioramafit --version
 ```
 
-(Use your platform's archive and folder names.) On Windows, unzip `dioramafit-v0.1.2-windows-x86_64.zip` and run `dioramafit.exe` inside the extracted folder. Verify downloads against `SHA256SUMS.txt` with `sha256sum -c SHA256SUMS.txt` (macOS: `shasum -a 256 -c SHA256SUMS.txt`) in the folder containing the downloaded assets. `dioramafit-demo.html` is a self-contained offline demo page — open it in a browser, no install needed (source: [`demo/index.html`](demo/index.html)).
+（压缩包与文件夹名换成你平台的那份。）Windows 上解压 `dioramafit-v0.1.3-windows-x86_64.zip`，运行解压文件夹内的 `dioramafit.exe`。下载后可在资产所在目录用 `sha256sum -c SHA256SUMS.txt`（macOS：`shasum -a 256 -c SHA256SUMS.txt`）校验。`dioramafit-demo.html` 是自包含的离线演示页，用浏览器打开即可，无需安装（源码：[`demo/index.html`](demo/index.html)）。
 
-Or build from source with a Rust toolchain:
+也可以用 Rust 工具链从源码构建：
 
 ```bash
 git clone https://github.com/xiaoyuzhou21/dioramafit.git
@@ -78,80 +78,81 @@ cd dioramafit
 cargo build --release
 ```
 
-Binary size: **481,696 bytes** (Linux x86_64 release, stripped, measured) — zero dependencies, no network.
+二进制体积：**493,984 字节**（Linux x86_64 release，strip 后实测）——零依赖、无网络。
 
-## Usage
+## 用法
 
 ```bash
-# Harbor at night, seed 42, with preview and JSON summary
+# 夜港主题，种子 42，带预览与 JSON 摘要
 dioramafit --seed 42 --theme harbor-night -o city.glb --preview city.png --json
 
-# A larger forest island
+# 一座更大的森林岛
 dioramafit --seed 7 --theme forest-day --size 17 -o forest.glb --preview forest.png
 
-# Just the model, no preview
+# 只要模型，不要预览
 dioramafit --seed 123 --theme snow -o winter.glb --no-preview
 ```
 
-| Option | Meaning | Default |
+| 选项 | 含义 | 默认值 |
 | --- | --- | --- |
-| `--seed <n>` | Unsigned 64-bit integer seed that determines the whole scene | `42` |
-| `--theme <name>` | Scene theme (see table below) | `harbor-night` |
-| `--size <n>` | Island grid size, from 7 to 21 | `11` |
-| `-o`, `--out <file.glb>` | Output GLB model path | `diorama.glb` |
-| `--preview <file.png>` | Write an isometric PNG preview to this path | on: the `--out` path with its extension replaced by `.png` |
-| `--no-preview` | Skip the PNG preview | off (preview is written) |
-| `--manifest <file.json>` | Also write the JSON manifest to this file | — (not written) |
-| `--json` | Print the JSON manifest to stdout instead of a summary | off |
-| `themes` | Subcommand: list the available themes (`themes --json` for JSON) | — |
-| `--version` | Print the version and exit | — |
-| `--help` | Print the help text and exit | — |
+| `--seed <n>` | 决定整个场景的无符号 64 位整数种子 | `42` |
+| `--theme <name>` | 场景主题（见下表） | `harbor-night` |
+| `--size <n>` | 岛屿网格尺寸，范围 7–21 | `11` |
+| `-o`、`--out <file.glb>` | 输出 GLB 模型路径 | `diorama.glb` |
+| `--preview <file.png>` | 把等距 PNG 预览图写到此路径 | 默认开启：`--out` 路径换成 `.png` 后缀 |
+| `--no-preview` | 不写 PNG 预览图 | 关闭（即默认写预览） |
+| `--manifest <file.json>` | 同时把 JSON manifest 写到此文件 | —（不写） |
+| `--json` | 把 JSON manifest 输出到 stdout（代替文字摘要） | 关闭 |
+| `--lang <zh\|en>` | 帮助、摘要与错误信息的界面语言 | 跟随 locale（`LC_ALL` > `LC_MESSAGES` > `LANG`，含 `zh` 即中文） |
+| `themes` | 子命令：列出可用主题（`themes --json` 输出 JSON） | — |
+| `--version` | 输出版本号并退出 | — |
+| `--help` | 输出帮助并退出 | — |
 
-So a bare `dioramafit` writes `diorama.glb` plus its preview `diorama.png` (seed 42, `harbor-night`, size 11).
+所以直接运行 `dioramafit` 会写出 `diorama.glb` 与其预览图 `diorama.png`（种子 42、`harbor-night`、尺寸 11）。
 
-Run `dioramafit --help` for the authoritative option list of your build.
+你所用构建的确切选项列表，以 `dioramafit --help` 为准。界面双语：`--lang zh` / `--lang en` 放在任意位置（含与 `--help` 同用）优先，不指定则跟随系统 locale；JSON 字段名两种语言下都保持英文。离线演示页中文默认，带 English 切换按钮。
 
-## Themes
+## 主题
 
-| Theme | Mood |
+| 主题 | 氛围 |
 | --- | --- |
-| `harbor-night` | A small harbor town after dark: docks, lit windows, dark water |
-| `forest-day` | Green island in daylight: trees, paths, cottages |
-| `desert` | Sand, rock, and sparse dry-land props under a bright sky |
-| `snow` | A quiet winter island: snow-covered ground and roofs |
-| `autumn` | Maple-red round trees and golden meadows under a low sun |
+| `harbor-night` | 夜幕下的小港镇：码头、亮着灯的窗、深色水面 |
+| `forest-day` | 白日的绿色岛屿：树木、小路、村舍 |
+| `desert` | 沙地、岩石与稀疏的旱地物件，明亮天空下 |
+| `snow` | 安静的冬日岛屿：积雪的地面与屋顶 |
+| `autumn` | 枫红圆树与金色草甸，低阳下的秋日小村 |
 
-## Deterministic seeds
+## 确定性种子
 
-The seed is the whole recipe. The same `--seed`, `--theme`, and `--size` on the same version of dioramafit always produce the same island layout, so a scene is easy to share, reproduce, diff, and regression-test: share the command line, not the file. Change any one of the three inputs and you get a different island. Note that generation details may evolve between versions, so pin the dioramafit version when exact reproducibility matters.
+种子就是全部配方。在同一版本 dioramafit 上，相同的 `--seed`、`--theme` 与 `--size` 永远生成相同的岛屿布局，因此场景易于分享、复现、对比与回归测试：分享命令行即可，不必分享文件。三个输入中改动任何一个，就会得到一座不同的岛。注意生成细节可能随版本演进；当精确复现很重要时，请锁定 dioramafit 版本。
 
 ## MCP
 
-dioramafit can be used as an MCP (Model Context Protocol) server, exposing diorama generation as a tool that MCP-capable agents and editors can call directly. The tool takes the same inputs as the CLI — `seed`, `theme`, `size`, output GLB path, and optional preview path — and returns the JSON summary of what was generated, so an agent can generate a scene and immediately know where the model and preview landed. Start it with `dioramafit mcp` (stdio JSON-RPC); the tool is `diorama_generate`. The server negotiates the MCP protocol version (supported: `2024-11-05`, `2025-03-26`) and is strict about malformed input: invalid UTF-8, duplicate JSON keys, non-object messages, and messages over 1 MiB get a JSON-RPC error reply instead of ending the session.
+dioramafit 可以作为 MCP（Model Context Protocol）服务器使用，把微缩岛屿生成暴露为一个工具，供支持 MCP 的 agent 与编辑器直接调用。该工具的输入与命令行一致——`seed`、`theme`、`size`、输出 GLB 路径与可选的预览路径——并返回所生成内容的 JSON 摘要，agent 生成场景后立刻知道模型与预览落在哪里。用 `dioramafit mcp` 启动（stdio JSON-RPC），工具名为 `diorama_generate`。服务器会协商 MCP 协议版本（支持 `2024-11-05`、`2025-03-26`），对畸形输入严格处理：非法 UTF-8、JSON 重复键、非对象消息、超过 1 MiB 的消息都会得到 JSON-RPC 错误回复，而不会终止会话。
 
 ## SKILL
 
-The repository ships a [`SKILL.md`](SKILL.md) describing how an AI agent should use dioramafit: when to reach for it, the exact command shape, the theme and size constraints, and how to read the JSON summary and preview to verify the result. Point your agent framework at the skill file, or copy it into your agent's skills directory.
+仓库附带 [`SKILL.md`](SKILL.md)，说明 AI agent 应如何使用 dioramafit：何时该用它、确切的命令形式、主题与尺寸约束，以及如何读取 JSON 摘要与预览图来验收结果。把你的 agent 框架指向该 skill 文件，或将其复制到 agent 的 skills 目录即可。
 
-## What it does not do
+## 它不做什么
 
-Honest boundaries, up front:
+诚实边界，先说在前面：
 
-- **Not a Blender replacement.** dioramafit generates one specific kind of scene — a miniature island diorama — from a seed. It is not a general-purpose 3D modeling, rendering, or scene-authoring tool.
-- **No sculpting, no animation.** There is no mesh editing, sculpting, rigging, or animation. The output is a static scene.
-- **Not claimed printable.** The GLB is made for viewing and importing into glTF-aware tools. It is not designed, tested, or claimed as a 3D-printable model, and there is no STL export.
-- **Box-assembled geometry.** The GLB is assembled from many simple box-shaped parts (buildings, trees, terrain blocks, props). That chunky, toy-like look is the aesthetic — and also the limit of the geometry.
+- **不是 Blender 的替代品。** dioramafit 只从种子生成一种特定场景——微缩岛屿景观。它不是通用 3D 建模、渲染或场景创作工具。
+- **无雕刻、无动画。** 没有网格编辑、雕刻、绑定或动画功能，输出是静态场景。
+- **不宣称可打印。** GLB 是为查看与导入 glTF 工具而做的，未按 3D 打印设计或测试，也不宣称可打印，且没有 STL 导出。
+- **多盒体拼装几何。** GLB 由许多简单的盒体部件（建筑、树木、地形块、小物件）拼装而成。这种块状的玩具感既是它的美学，也是它的几何上限。
 
-## Part of a small Rust tool portfolio
+## 小型 Rust 工具组合的一员
 
-dioramafit is one of a family of small, single-purpose, agent-friendly Rust tools:
+dioramafit 是一个小型、单用途、对 agent 友好的 Rust 工具家族成员：
 
-- [pipefit](https://github.com/xiaoyuzhou21/pipefit) — scores how agent-friendly a CLI is
-- [enclofit](https://github.com/xiaoyuzhou21/enclofit) — parametric enclosure STL generation
-- [unpackvet](https://github.com/xiaoyuzhou21/unpackvet) — checks archives before extraction
-- [sendvet](https://github.com/xiaoyuzhou21/sendvet) — checks Office documents for leaks before sending
-- [allowvet](https://github.com/xiaoyuzhou21/allowvet) — audits agent allow-rules across Claude/Codex/Cursor
+- [pipefit](https://github.com/xiaoyuzhou21/pipefit) —— 为 CLI 的 agent 友好度打分
+- [enclofit](https://github.com/xiaoyuzhou21/enclofit) —— 参数化外壳 STL 生成
+- [unpackvet](https://github.com/xiaoyuzhou21/unpackvet) —— 解压前检查压缩包
+- [sendvet](https://github.com/xiaoyuzhou21/sendvet) —— 发送前检查 Office 文档泄漏风险
+- [allowvet](https://github.com/xiaoyuzhou21/allowvet) —— 跨 Claude/Codex/Cursor 审计 agent 放行规则
 
-## License
+## 许可证
 
-MIT. See [LICENSE](LICENSE). Release history: [CHANGELOG.md](CHANGELOG.md).
+MIT。见 [LICENSE](LICENSE)。版本历史见 [CHANGELOG.md](CHANGELOG.md)。

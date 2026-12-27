@@ -4,6 +4,29 @@ All notable changes to dioramafit are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.3] - 2026-12-28
+
+### 新增 / Added
+
+- 界面中文化：`--lang zh|en` 任意位置显式优先，未指定跟随 locale
+  （`LC_ALL` > `LC_MESSAGES` > `LANG`，含 `zh` 即中文）。帮助、生成
+  摘要、主题列表、错误信息与 MCP 工具描述/错误全双语；JSON 字段名
+  保持英文。演示页中文默认 + English 切换；README 中文首屏完整，
+  英文版保留为 `README.en.md`；Release 说明双语中文在前。
+- Bilingual interface: `--lang zh|en` anywhere wins, otherwise the
+  locale decides (`LC_ALL` > `LC_MESSAGES` > `LANG`; containing `zh`
+  means Chinese). Help, summary, theme list, errors and MCP tool
+  descriptions/errors are fully bilingual; JSON field names stay
+  English. Demo page is Chinese by default with an English toggle;
+  README is Chinese-first with the English edition kept as
+  `README.en.md`; release notes are bilingual, Chinese first.
+
+种子生成不变（同一 `algo_version` 1）：相同种子/主题/尺寸生成的
+GLB/PNG 与 v0.1.2 逐字节相同（仅内嵌 generator 版本串变化）。
+Seed generation is unchanged (same `algo_version` 1): identical
+seed/theme/size produces byte-identical GLB/PNG apart from the
+embedded generator version string.
+
 ## [0.1.2] - 2026-12-28
 
 ### Added

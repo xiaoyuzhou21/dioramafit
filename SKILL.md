@@ -51,6 +51,7 @@ dioramafit --help
 | `--no-preview` | off | Skip the preview |
 | `--manifest <PATH>` | — | Also write the JSON manifest to a file |
 | `--json` | off | Print the manifest as JSON instead of a summary |
+| `--lang <zh\|en>` | locale | Interface language (help/summary/errors/MCP descriptions); JSON field names stay English |
 
 `--flag=value` forms are accepted. Parameters are validated strictly
 *before* anything is written: unknown flags, missing values, duplicate

@@ -119,7 +119,7 @@ footer{margin-top:52px;padding-top:22px;border-top:1px solid var(--line);color:v
   <header>
     <div class="logo"><div class="mark" aria-hidden="true">🏝️</div>
       <div>dioramafit<small>SEED DIORAMA · GLB + PNG</small></div></div>
-    <div class="badge">单文件 · 离线可用 · 零外部请求</div>
+    <div style="display:flex;gap:8px;align-items:center"><div class="badge">单文件 · 离线可用 · 零外部请求</div><button class="badge" id="langBtn" type="button" style="cursor:pointer;background:rgba(87,215,196,.10);color:var(--acc2);border-color:rgba(87,215,196,.4);font:inherit;font-size:12px">English</button></div>
   </header>
 
   <div class="hero">
@@ -222,31 +222,31 @@ function rngFrom(seedStr){
 
 /* ---------- 五主题 ---------- */
 const THEMES={
-  "harbor-night":{name:"夜港",desc:"harbor-night · 深蓝海面 · 暖黄亮窗",dot:"#ffd479",
+  "harbor-night":{name:"夜港",nameEn:"Harbor Night",desc:"harbor-night · 深蓝海面 · 暖黄亮窗",descEn:"harbor-night · deep blue sea · warm lit windows",dot:"#ffd479",
     sky:["#0b1026","#12224a","#1b3a5e"],stars:.9,moon:true,
     water:"#14365e",waterHi:"#2b6a9e",sand:"#c2a878",grass:["#2e6b4f","#357a58","#26593f"],
     rock:"#6b7280",dirt:"#5a4632",trunk:"#4a3220",leaf:["#1f5c46","#2a7a58","#1a4f3c"],
     wall:["#e8dcc3","#d9b48f","#b8c4ce"],roof:["#8a3b34","#374f6b","#6b4a2f"],
     win:"#ffd76a",winOff:"#233a52",glow:"rgba(255,215,106,.55)"},
-  "forest-day":{name:"白日森林",desc:"forest-day · 晴空绿岛 · 大树花草",dot:"#57b25e",
+  "forest-day":{name:"白日森林",nameEn:"Forest Day",desc:"forest-day · 晴空绿岛 · 大树花草",descEn:"forest-day · sunny green island · great tree & flowers",dot:"#57b25e",
     sky:["#bfe3f2","#d8f0e2","#a8dcb8"],stars:0,moon:false,
     water:"#3a9ad9",waterHi:"#63b8e8",sand:"#ecd9a0",grass:["#5cb85c","#6cc46a","#4aa84e"],
     rock:"#9aa0a6",dirt:"#8a6a48",trunk:"#7a5230",leaf:["#2e8b47","#57b25e","#e86a92"],
     wall:["#f6ead2","#f0d9b5","#e3cfa8"],roof:["#c65a3a","#a8482e","#7a8b4a"],
     win:"#ffe9a8",winOff:"#6a7a72",glow:"rgba(255,233,168,.4)"},
-  "desert":{name:"沙漠",desc:"desert · 土坯绿洲 · 仙人掌与水井",dot:"#f5a94b",
+  "desert":{name:"沙漠",nameEn:"Desert",desc:"desert · 土坯绿洲 · 仙人掌与水井",descEn:"desert · adobe oasis · cacti & a stone well",dot:"#f5a94b",
     sky:["#f7d9a8","#fbe3b8","#f2c078"],stars:0,moon:false,
     water:"#2fb3a6",waterHi:"#5cc9bc",sand:"#e8c078",grass:["#dfb96e","#e8c57e","#d2a95c"],
     rock:"#b07a4f",dirt:"#b07a4f",trunk:"#3d9970",leaf:["#3d9970","#57b25e","#2e7d5b"],
     wall:["#e6c39a","#dcb183","#f0d3ab"],roof:["#a9713f","#96622f","#b9834a"],
     win:"#5a3a22",winOff:"#5a3a22",glow:"rgba(255,233,168,.25)"},
-  "snow":{name:"雪原",desc:"snow · 雪覆松林 · 冰封岸线",dot:"#cfe6ff",
+  "snow":{name:"雪原",nameEn:"Snow",desc:"snow · 雪覆松林 · 冰封岸线",descEn:"snow · snowy pines · frozen shore",dot:"#cfe6ff",
     sky:["#dfeaf5","#eef4fb","#c8dcee"],stars:.35,moon:false,
     water:"#9fd0e8",waterHi:"#c2e2f2",sand:"#eef4f8",grass:["#f4f8fb","#e8f0f8","#e2ecf4"],
     rock:"#8a97a5",dirt:"#7a8a99",trunk:"#5d4630",leaf:["#2c5f4a","#3a7a5c","#eef4fb"],
     wall:["#c98a5a","#b87a4e","#dba06e"],roof:["#7a3b2e","#5d4a6b","#8a4a34"],
     win:"#ffd76a",winOff:"#5a6a7e",glow:"rgba(255,215,106,.45)"},
-  "autumn":{name:"秋日枫村",desc:"autumn · 枫红大树 · 金色草甸",dot:"#d95f33",
+  "autumn":{name:"秋日枫村",nameEn:"Autumn",desc:"autumn · 枫红大树 · 金色草甸",descEn:"autumn · maple-red tree · golden meadows",dot:"#d95f33",
     sky:["#f6dfc0","#f9e8cc","#eecfa4"],stars:0,moon:false,
     water:"#2e7d9b",waterHi:"#4da3b8",sand:"#e8c88f",grass:["#c9a24b","#d4ae57","#b98a3e"],
     rock:"#8a7a68",dirt:"#7a5233",trunk:"#5d3a22",leaf:["#d95f33","#e88f3a","#c0392b"],
@@ -499,6 +499,88 @@ function drawDecor(c,T,iso,tw,hz,time){
   }
 }
 
+/* ---------- 界面语言：中文默认，English 切换（?lang=en 亦可） ---------- */
+let lang=new URLSearchParams(location.search).get("lang")==="en"?"en":"zh";
+const L=(zh,en)=>lang==="zh"?zh:en;
+const themeName=k=>L(THEMES[k].name,THEMES[k].nameEn);
+const themeDesc=k=>L(THEMES[k].desc,THEMES[k].descEn);
+const EN_TEXT={
+"单文件 · 离线可用 · 零外部请求":"Single file · works offline · zero external requests",
+"一 颗 种 子":"O N E   S E E D",
+"长出一座":"Grow a tiny",
+"微缩岛屿":"island diorama",
+"输入一颗数字种子，岛屿的地形、水岸、树木与亮着窗的小屋便确定地生长出来。换一颗种子，就是另一座岛。":"Type a numeric seed and the island — terrain, shore, trees and lit-window cottages — grows deterministically. A different seed, a different island.",
+"种子":"Seed",
+"⚠️ 浏览器演示为JS近似预览，正式产物由CLI生成GLB+PNG，同种子CLI结果以CLI为准。本页的岛形、配色与布局只作灵感参考，不与 CLI 输出逐像素一致。":"⚠️ This browser demo is a JS approximation; the real GLB+PNG come from the CLI, and the CLI result for a seed is authoritative. Island shape, colours and layout here are inspiration only, not pixel-identical to CLI output.",
+"数字种子 SEED":"Numeric seed",
+"🎲 随机一座岛":"🎲 Random island",
+"种子须为 0–18446744073709551615 的整数（纯数字），已回退为 42。":"Seed must be an integer 0–18446744073709551615 (digits only); fell back to 42.",
+"复制种子链接":"Copy seed link",
+"保存预览图 PNG":"Save preview PNG",
+"← 上一颗":"← Previous",
+"下一颗 →":"Next →",
+"用 CLI 生成正式产物":"Generate the real thing with the CLI",
+"在页面里挑好种子与主题，复制命令到终端运行，即可得到可导入三维软件的 GLB 模型与一张 PNG 渲染图。命令随上方种子与主题实时更新；具体参数以":"Pick a seed and theme above, copy the command into a terminal, and get a GLB model for 3D software plus a PNG render. The command follows the seed and theme above; see",
+"为准。":"for the exact options.",
+"终端 · TERMINAL":"TERMINAL",
+"复制命令":"Copy command",
+"它是怎么长出来的":"How it grows",
+"确定性生成：同样的种子，永远是同一座岛——适合收藏、分享与复现。":"Deterministic: the same seed always grows the same island — made for collecting, sharing and reproducing.",
+"种子定形":"The seed shapes it",
+"种子喂给确定性随机数发生器，生成高度场：中心隆起、四周沉入水下，形成盒体岛屿的骨架。":"The seed feeds a deterministic random generator that builds a heightfield: raised in the middle, sinking underwater at the edges — the skeleton of the boxy island.",
+"水岸与植被":"Shore and greenery",
+"低于水位的格子成为海面，沙滩环绕岸线；高处按坡度与随机权重种下树木，避开房屋地块。":"Cells below water level become sea, sand rings the shore, and higher ground gets trees by slope and seeded weight, avoiding house plots.",
+"小屋亮窗":"Cottages with lit windows",
+"平坦的近岸地块落下小屋，屋顶配色与亮窗位置由种子决定，夜里像一座小港。":"Cottages land on flat near-shore plots; roof colours and lit windows are decided by the seed — a little harbour at night.",
+"组合互链 · 一起用":"Chain it together",
+"dioramafit 的产物可以顺着这条链继续加工——从预览、模型到分享图，一气呵成。":"dioramafit output flows down this chain — preview, model, shareable picture, in one go.",
+"本页 · 挑种子":"This page · pick a seed",
+"先在这里快速翻种子、换主题，挑中喜欢的岛，再把种子交给 CLI。":"Flip through seeds and themes here first; when an island clicks, hand the seed to the CLI.",
+"回到演示 ↑":"Back to the demo ↑",
+"GLB · 进三维世界":"GLB · into 3D",
+"CLI 生成的 GLB 可导入 Blender、Unity、网页三维查看器，摆进你的场景或游戏关卡。":"The CLI GLB imports into Blender, Unity or web 3D viewers — drop it into your scene or game level.",
+"看生成命令 →":"See the command →",
+"PNG · 分享与收藏":"PNG · share & collect",
+"同种子附带一张 PNG 渲染图，适合做壁纸、图鉴卡片，或和朋友交换种子。":"Every seed comes with a PNG render — wallpaper, catalogue card, or seed-swapping with friends.",
+"了解生成原理 →":"How generation works →",
+"dioramafit · 种子微缩岛屿 GLB+PNG":"dioramafit · seeded island dioramas, GLB+PNG",
+"仓库：github.com/xiaoyuzhou21/dioramafit":"Repo: github.com/xiaoyuzhou21/dioramafit",
+"本页为离线单文件演示，不加载任何外部资源":"Offline single-file demo; loads no external resources"
+};
+const EN_ATTR={
+"等距微缩岛屿预览画布":"Isometric miniature island preview canvas",
+"数字种子，0 到 18446744073709551615 的整数":"Numeric seed, an integer from 0 to 18446744073709551615",
+"主题切换":"Theme switcher",
+"CLI 命令":"CLI command"
+};
+function applyLang(next){
+  lang=next;
+  document.documentElement.lang=lang==="zh"?"zh-CN":"en";
+  document.title=L("dioramafit · 种子微缩岛屿","dioramafit · Seeded Island Dioramas");
+  const meta=document.querySelector('meta[name="description"]');
+  if(meta)meta.content=L("一颗种子，一座微缩岛屿。浏览器近似预览，正式产物由 CLI 生成 GLB 与 PNG。",
+    "One seed, one miniature island. Browser approximation; the CLI generates the real GLB and PNG.");
+  /* 静态文本节点：首次记住中文原文，切换时按词典替换/还原 */
+  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{
+    acceptNode:n=>/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+  nodes.forEach(n=>{
+    if(n.__zh===undefined)n.__zh=n.nodeValue;
+    const key=n.__zh.trim();
+    n.nodeValue=(lang==="en"&&EN_TEXT[key])?n.__zh.replace(key,EN_TEXT[key]):n.__zh;
+  });
+  document.querySelectorAll("[aria-label]").forEach(el=>{
+    if(el.__zhLabel===undefined)el.__zhLabel=el.getAttribute("aria-label");
+    el.setAttribute("aria-label",lang==="en"?(EN_ATTR[el.__zhLabel]||el.__zhLabel):el.__zhLabel);
+  });
+  document.querySelectorAll(".pill").forEach(p=>{
+    p.querySelector("b").textContent=themeName(p.dataset.k);
+    p.querySelector("span:last-child").textContent=themeDesc(p.dataset.k);
+  });
+  $("langBtn").textContent=lang==="zh"?"English":"中文";
+  sync(); /* 动态区（主题名/统计/命令注释）按新语言重绘 */
+}
+
 /* ---------- 界面联动 ---------- */
 const $=id=>document.getElementById(id);
 const seedInput=$("seed"); seedInput.value=seedStr;
@@ -509,8 +591,8 @@ THEME_KEYS.forEach(k=>{
   b.type="button";b.className="pill";b.dataset.k=k;
   b.setAttribute("aria-pressed",k===themeKey?"true":"false");
   const dot=document.createElement("span");dot.className="dot";dot.style.background=t.dot;
-  const name=document.createElement("b");name.textContent=t.name;
-  const desc=document.createElement("span");desc.textContent=t.desc;
+  const name=document.createElement("b");name.textContent=themeName(k);
+  const desc=document.createElement("span");desc.textContent=themeDesc(k);
   b.append(dot,name,desc);
   b.onclick=()=>{themeKey=k;sync()};
   themesBox.appendChild(b);
@@ -524,13 +606,14 @@ function cmdText(){
 function sync(){
   island=generate(seedStr);
   $("seedTag").textContent=seedStr;
-  $("themeTag").textContent=THEMES[themeKey].name;
+  $("themeTag").textContent=themeName(themeKey);
   document.querySelectorAll(".pill").forEach(p=>
     p.setAttribute("aria-pressed",p.dataset.k===themeKey?"true":"false"));
   const s=island.stats, statsBox=$("stats");
   statsBox.textContent="";
-  [["陆地 ",s.land," 格"],["小屋 ",s.houses," 栋"],["树木 ",s.trees," 棵"],
-   ["最高点 ",s.peak,""],["主题 ",THEMES[themeKey].name,""]].forEach(parts=>{
+  [[L("陆地 ","Land "),s.land,L(" 格"," cells")],[L("小屋 ","Houses "),s.houses,""],
+   [L("树木 ","Trees "),s.trees,""],[L("最高点 ","Peak "),s.peak,""],
+   [L("主题 ","Theme "),themeName(themeKey),""]].forEach(parts=>{
     const span=document.createElement("span"), b=document.createElement("b");
     b.textContent=parts[1];
     span.append(document.createTextNode(parts[0]),b,document.createTextNode(parts[2]));
@@ -539,7 +622,7 @@ function sync(){
   /* 命令区只用 textContent 拼装，种子/主题永不作为 HTML 注入 */
   const cmdBox=$("cmd"); cmdBox.textContent="";
   const comment=document.createElement("span"); comment.className="c";
-  comment.textContent="# 生成 GLB 模型 + PNG 渲染图（参数以 dioramafit --help 为准）";
+  comment.textContent=L("# 生成 GLB 模型 + PNG 渲染图（参数以 dioramafit --help 为准）","# Generate the GLB model + PNG render (see dioramafit --help)");
   cmdBox.append(comment,document.createTextNode("\n"));
   cmdText().split(/(--[\w-]+|island-[^\s]+)/g).forEach(tok=>{
     if(!tok) return;
@@ -562,7 +645,7 @@ async function copyText(text,msg){
   try{await navigator.clipboard.writeText(text);toast(msg)}
   catch(e){
     const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);
-    ta.select();try{document.execCommand("copy");toast(msg)}catch(_){toast("复制失败，请长按手动复制")}
+    ta.select();try{document.execCommand("copy");toast(msg)}catch(_){toast(L("复制失败，请长按手动复制","Copy failed — long-press to copy manually"))}
     ta.remove();
   }
 }
@@ -577,7 +660,7 @@ seedInput.addEventListener("change",()=>{
 });
 $("random").onclick=()=>{
   seedStr=String(Math.floor(Math.random()*900000)+1000);seedInvalid=false;
-  seedInput.value=seedStr;sync();toast("新岛屿 · 种子 "+seedStr);
+  seedInput.value=seedStr;sync();toast(L("新岛屿 · 种子 ","New island · seed ")+seedStr);
 };
 const stepSeed=d=>{
   let n=BigInt(seedStr)+BigInt(d);
@@ -587,22 +670,23 @@ const stepSeed=d=>{
 };
 $("prevSeed").onclick=()=>stepSeed(-1);
 $("nextSeed").onclick=()=>stepSeed(1);
-$("copyCmd").onclick=()=>copyText(cmdText(),"命令已复制，去终端粘贴运行吧");
+$("copyCmd").onclick=()=>copyText(cmdText(),L("命令已复制，去终端粘贴运行吧","Command copied — paste it in your terminal"));
 $("copySeed").onclick=()=>copyText(location.href.split("#")[0]+
-  "#seed="+encodeURIComponent(seedStr)+"&theme="+themeKey,"种子链接已复制");
+  "#seed="+encodeURIComponent(seedStr)+"&theme="+themeKey,L("种子链接已复制","Seed link copied"));
 $("savePng").onclick=()=>{
   draw(performance.now());
   const a=document.createElement("a");
   a.download="dioramafit-preview-"+seedStr+"-"+themeKey+".png";
   a.href=cv.toDataURL("image/png");a.click();
-  toast("预览图已保存（正式 PNG 请用 CLI 生成）");
+  toast(L("预览图已保存（正式 PNG 请用 CLI 生成）","Preview saved (use the CLI for the real PNG)"));
 };
 cv.addEventListener("click",()=>{ /* 点画布换一座，方便手机把玩 */
   seedStr=String(Math.floor(Math.random()*900000)+1000);seedInvalid=false;
   seedInput.value=seedStr;sync();
 });
 
-sync();
+$("langBtn").onclick=()=>applyLang(lang==="zh"?"en":"zh");
+applyLang(lang);
 requestAnimationFrame(draw);
 </script>
 </body>

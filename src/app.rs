@@ -11,6 +11,7 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use crate::glb::write_glb;
+use crate::i18n::{t, Lang};
 use crate::json::Value;
 use crate::obj;
 use crate::render::{render_preview, PREVIEW_HEIGHT, PREVIEW_WIDTH};
@@ -40,6 +41,7 @@ fn usage(msg: impl Into<String>) -> AppError {
 
 #[derive(Clone, Debug)]
 pub struct Request {
+    pub lang: Lang,
     pub seed: u64,
     pub theme: String,
     pub size: u32,
@@ -62,35 +64,50 @@ pub struct Outcome {
 
 /// Lexically absolute form of a path (parent canonicalised, final
 /// component kept as-is) for distinctness checks.
-fn normalised(path: &Path) -> Result<PathBuf, AppError> {
-    let file_name = path
-        .file_name()
-        .ok_or_else(|| usage(format!("invalid output path: {}", path.display())))?;
+fn normalised(path: &Path, lang: Lang) -> Result<PathBuf, AppError> {
+    let file_name = path.file_name().ok_or_else(|| {
+        usage(format!(
+            "{}{}",
+            t(lang, "输出路径无效：", "invalid output path: "),
+            path.display()
+        ))
+    })?;
     let parent = match path.parent() {
         Some(p) if !p.as_os_str().is_empty() => p.to_path_buf(),
         _ => PathBuf::from("."),
     };
     let parent = fs::canonicalize(&parent).map_err(|_| {
         usage(format!(
-            "output directory does not exist: {}",
+            "{}{}",
+            t(
+                lang,
+                "输出目录不存在：",
+                "output directory does not exist: "
+            ),
             parent.display()
         ))
     })?;
     if !parent.is_dir() {
         return Err(usage(format!(
-            "output directory is not a directory: {}",
+            "{}{}",
+            t(
+                lang,
+                "输出目录不是目录：",
+                "output directory is not a directory: "
+            ),
             parent.display()
         )));
     }
     Ok(parent.join(file_name))
 }
 
-fn validate_output_path(path: &Path) -> Result<PathBuf, AppError> {
-    let normalised = normalised(path)?;
+fn validate_output_path(path: &Path, lang: Lang) -> Result<PathBuf, AppError> {
+    let normalised = normalised(path, lang)?;
     if let Ok(meta) = fs::metadata(path) {
         if meta.is_dir() {
             return Err(usage(format!(
-                "output path is a directory: {}",
+                "{}{}",
+                t(lang, "输出路径是目录：", "output path is a directory: "),
                 path.display()
             )));
         }
@@ -101,7 +118,7 @@ fn validate_output_path(path: &Path) -> Result<PathBuf, AppError> {
 /// Write every file via a temporary sibling, then rename them all into
 /// place. On any failure the temporaries are removed and no target is
 /// touched (renames happen only after every temporary is complete).
-fn write_all_atomic(files: &[(PathBuf, Vec<u8>)]) -> Result<(), AppError> {
+fn write_all_atomic(files: &[(PathBuf, Vec<u8>)], lang: Lang) -> Result<(), AppError> {
     let pid = std::process::id();
     let mut temps: Vec<PathBuf> = Vec::new();
     let cleanup = |temps: &[PathBuf]| {
@@ -131,7 +148,12 @@ fn write_all_atomic(files: &[(PathBuf, Vec<u8>)]) -> Result<(), AppError> {
                 Err(e) => {
                     cleanup(&temps);
                     return Err(AppError::Runtime(format!(
-                        "cannot create temporary file in {}: {e}",
+                        "{} {}: {e}",
+                        t(
+                            lang,
+                            "无法在以下目录创建临时文件",
+                            "cannot create temporary file in"
+                        ),
                         parent.display()
                     )));
                 }
@@ -141,7 +163,8 @@ fn write_all_atomic(files: &[(PathBuf, Vec<u8>)]) -> Result<(), AppError> {
         if let Err(e) = file.write_all(bytes).and_then(|_| file.sync_all()) {
             cleanup(&temps);
             return Err(AppError::Runtime(format!(
-                "cannot write {}: {e}",
+                "{} {}: {e}",
+                t(lang, "无法写入", "cannot write"),
                 target.display()
             )));
         }
@@ -152,7 +175,8 @@ fn write_all_atomic(files: &[(PathBuf, Vec<u8>)]) -> Result<(), AppError> {
         if let Err(e) = fs::rename(temp, target) {
             cleanup(&temps);
             return Err(AppError::Runtime(format!(
-                "cannot move output into place at {}: {e}",
+                "{} {}: {e}",
+                t(lang, "无法把输出移动到", "cannot move output into place at"),
                 target.display()
             )));
         }
@@ -161,37 +185,70 @@ fn write_all_atomic(files: &[(PathBuf, Vec<u8>)]) -> Result<(), AppError> {
 }
 
 pub fn run(request: &Request) -> Result<Outcome, AppError> {
+    let lang = request.lang;
     // ---- Validate everything before generating or writing anything. ----
     let theme = theme_by_name(&request.theme).ok_or_else(|| {
         usage(format!(
-            "unknown theme {:?} (available: {})",
+            "{} {:?}{}",
+            t(lang, "未知主题", "unknown theme"),
             request.theme,
-            theme_names().join(", ")
+            if lang.is_zh() {
+                format!("（可用主题：{}）", theme_names().join(", "))
+            } else {
+                format!(" (available: {})", theme_names().join(", "))
+            }
         ))
     })?;
     if !(MIN_SIZE..=MAX_SIZE).contains(&request.size) {
-        return Err(usage(format!(
-            "size must be between {MIN_SIZE} and {MAX_SIZE}, got {}",
-            request.size
-        )));
+        return Err(usage(if lang.is_zh() {
+            format!(
+                "尺寸必须在 {MIN_SIZE} 到 {MAX_SIZE} 之间，收到 {}",
+                request.size
+            )
+        } else {
+            format!(
+                "size must be between {MIN_SIZE} and {MAX_SIZE}, got {}",
+                request.size
+            )
+        }));
     }
-    let mut targets: Vec<(&str, &PathBuf, PathBuf)> =
-        vec![("output", &request.out, validate_output_path(&request.out)?)];
+    let mut targets: Vec<(&str, &PathBuf, PathBuf)> = vec![(
+        t(lang, "输出文件", "output"),
+        &request.out,
+        validate_output_path(&request.out, lang)?,
+    )];
     if let Some(preview) = &request.preview {
-        targets.push(("preview", preview, validate_output_path(preview)?));
+        targets.push((
+            t(lang, "预览图", "preview"),
+            preview,
+            validate_output_path(preview, lang)?,
+        ));
     }
     if let Some(manifest) = &request.manifest {
-        targets.push(("manifest", manifest, validate_output_path(manifest)?));
+        targets.push((
+            t(lang, "JSON 清单", "manifest"),
+            manifest,
+            validate_output_path(manifest, lang)?,
+        ));
     }
     for a in 0..targets.len() {
         for b in a + 1..targets.len() {
             if targets[a].2 == targets[b].2 {
-                return Err(usage(format!(
-                    "{} and {} paths must be different files: {}",
-                    targets[a].0,
-                    targets[b].0,
-                    targets[a].1.display()
-                )));
+                return Err(usage(if lang.is_zh() {
+                    format!(
+                        "{}与{}路径必须是不同文件：{}",
+                        targets[a].0,
+                        targets[b].0,
+                        targets[a].1.display()
+                    )
+                } else {
+                    format!(
+                        "{} and {} paths must be different files: {}",
+                        targets[a].0,
+                        targets[b].0,
+                        targets[a].1.display()
+                    )
+                }));
             }
         }
     }
@@ -255,7 +312,7 @@ pub fn run(request: &Request) -> Result<Outcome, AppError> {
         text.push('\n');
         files.push((path.clone(), text.into_bytes()));
     }
-    write_all_atomic(&files)?;
+    write_all_atomic(&files, lang)?;
 
     Ok(Outcome {
         manifest,

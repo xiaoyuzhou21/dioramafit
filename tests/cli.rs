@@ -48,11 +48,26 @@ impl Drop for TempDir {
 }
 
 fn run(args: &[&str], cwd: &Path) -> Output {
-    Command::new(binary())
-        .args(args)
+    run_env(args, cwd, &[])
+}
+
+/// Run with a pinned English locale plus any extra environment, so the
+/// interface language never depends on the test machine's locale.
+fn run_env(args: &[&str], cwd: &Path, env: &[(&str, &str)]) -> Output {
+    let mut cmd = Command::new(binary());
+    cmd.args(args)
         .current_dir(cwd)
-        .output()
-        .unwrap()
+        .env_remove("LC_ALL")
+        .env_remove("LC_MESSAGES")
+        .env("LANG", "en_US.UTF-8");
+    for (key, value) in env {
+        cmd.env(key, value);
+    }
+    cmd.output().unwrap()
+}
+
+fn stderr(output: &Output) -> String {
+    String::from_utf8(output.stderr.clone()).unwrap()
 }
 
 fn stdout(output: &Output) -> String {
@@ -386,6 +401,9 @@ fn mcp_stdio_smoke_test() {
 
     let mut child = Command::new(binary())
         .arg("mcp")
+        .env_remove("LC_ALL")
+        .env_remove("LC_MESSAGES")
+        .env("LANG", "en_US.UTF-8")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .spawn()
@@ -426,4 +444,141 @@ fn json_string(raw: &str) -> String {
     }
     out.push('"');
     out
+}
+
+#[test]
+fn chinese_interface_via_lang_and_locale() {
+    let dir = TempDir::new("lang");
+
+    // --lang works in any position, including with --help.
+    for args in [
+        &["--lang", "zh", "--help"][..],
+        &["--help", "--lang=zh"][..],
+        &["--lang=zh-CN", "-h"][..],
+    ] {
+        let out = run(args, &dir.0);
+        assert!(out.status.success(), "args {args:?}");
+        let text = stdout(&out);
+        assert!(text.contains("用法"), "zh help missing 用法: {text}");
+        assert!(text.contains("种子"), "zh help missing 种子: {text}");
+        assert!(!text.contains("USAGE"), "zh help leaked English: {text}");
+    }
+    // English help does not regress.
+    let out = run(&["--lang", "en", "--help"], &dir.0);
+    assert!(stdout(&out).contains("USAGE"));
+    assert!(stdout(&out).contains("--lang <zh|en>"));
+
+    // Locale following: LANG zh -> Chinese; LC_ALL beats LANG;
+    // LC_MESSAGES beats LANG; explicit --lang beats the locale.
+    let out = run_env(&["--help"], &dir.0, &[("LANG", "zh_CN.UTF-8")]);
+    assert!(stdout(&out).contains("用法"), "LANG=zh should be Chinese");
+    let out = run_env(
+        &["--help"],
+        &dir.0,
+        &[("LANG", "zh_CN.UTF-8"), ("LC_ALL", "en_US.UTF-8")],
+    );
+    assert!(stdout(&out).contains("USAGE"), "LC_ALL=en should win");
+    let out = run_env(
+        &["--help"],
+        &dir.0,
+        &[("LANG", "en_US.UTF-8"), ("LC_MESSAGES", "zh_TW.UTF-8")],
+    );
+    assert!(stdout(&out).contains("用法"), "LC_MESSAGES=zh should win");
+    let out = run_env(
+        &["--lang", "en", "--help"],
+        &dir.0,
+        &[("LANG", "zh_CN.UTF-8")],
+    );
+    assert!(stdout(&out).contains("USAGE"), "--lang en beats locale");
+
+    // Chinese summary report; English summary unchanged.
+    let out = run(&["--lang", "zh", "-o", "zh.glb", "--no-preview"], &dir.0);
+    assert!(out.status.success(), "stderr: {}", stderr(&out));
+    let text = stdout(&out);
+    assert!(text.contains("主题 harbor-night"), "zh summary: {text}");
+    assert!(text.contains("已写出 zh.glb"), "zh summary: {text}");
+    let out = run(&["--lang", "en", "-o", "en.glb", "--no-preview"], &dir.0);
+    assert!(stdout(&out).contains("harbor-night seed 42"));
+    assert!(stdout(&out).contains("wrote en.glb"));
+
+    // Chinese errors, exit 2, nothing written.
+    let out = run(&["--lang", "zh", "--bogus"], &dir.0);
+    assert_eq!(out.status.code(), Some(2));
+    assert!(stderr(&out).contains("错误：未知参数"), "{}", stderr(&out));
+    let out = run(&["--seed", "abc", "--lang", "zh"], &dir.0);
+    assert_eq!(out.status.code(), Some(2));
+    assert!(stderr(&out).contains("种子无效"), "{}", stderr(&out));
+    let out = run(&["--lang", "zh", "--theme", "atlantis"], &dir.0);
+    assert_eq!(out.status.code(), Some(2));
+    assert!(stderr(&out).contains("未知主题"), "{}", stderr(&out));
+    // A bad --lang value is itself an error (in the locale language).
+    let out = run(&["--lang", "fr", "--help"], &dir.0);
+    assert_eq!(out.status.code(), Some(2));
+    assert!(stderr(&out).contains("accepts only zh or en"));
+    let out = run(&["--lang"], &dir.0);
+    assert_eq!(out.status.code(), Some(2));
+
+    // Themes list and themes JSON: descriptions follow the language,
+    // JSON field names stay English.
+    let out = run(&["themes", "--lang", "zh"], &dir.0);
+    assert!(
+        stdout(&out).contains("月光下的港湾小岛"),
+        "{}",
+        stdout(&out)
+    );
+    let out = run(&["--lang", "zh", "themes", "--json"], &dir.0);
+    let text = stdout(&out);
+    assert!(text.contains("\"name\":\"harbor-night\""));
+    assert!(text.contains("\"description\":\"月光下的港湾小岛"));
+    let out = run(&["themes"], &dir.0);
+    assert!(stdout(&out).contains("Moonlit harbour island"));
+
+    // Manifest JSON keys stay English under --lang zh.
+    let out = run(
+        &["--lang", "zh", "-o", "m.glb", "--no-preview", "--json"],
+        &dir.0,
+    );
+    assert!(out.status.success());
+    let text = stdout(&out);
+    for needle in ["\"seed\":42", "\"theme\":\"harbor-night\"", "\"boxes\":"] {
+        assert!(text.contains(needle), "manifest missing {needle}: {text}");
+    }
+}
+
+#[test]
+fn mcp_chinese_tool_descriptions() {
+    let mut child = Command::new(binary())
+        .args(["mcp", "--lang", "zh"])
+        .env_remove("LC_ALL")
+        .env_remove("LC_MESSAGES")
+        .env("LANG", "en_US.UTF-8")
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    {
+        let stdin = child.stdin.as_mut().unwrap();
+        writeln!(
+            stdin,
+            "{{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}}"
+        )
+        .unwrap();
+        writeln!(
+            stdin,
+            "{{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{{\"name\":\"diorama_generate\",\"arguments\":{{}}}}}}"
+        )
+        .unwrap();
+    }
+    let output = child.wait_with_output().unwrap();
+    assert!(output.status.success());
+    let text = String::from_utf8(output.stdout).unwrap();
+    assert!(
+        text.contains("生成种子微缩岛屿"),
+        "mcp zh description: {text}"
+    );
+    assert!(text.contains("确定性种子"), "mcp zh param: {text}");
+    assert!(text.contains("out 必填"), "mcp zh error: {text}");
+    // Field names stay English.
+    assert!(text.contains("\"description\""));
+    assert!(text.contains("\"inputSchema\""));
 }

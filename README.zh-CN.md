@@ -1,4 +1,4 @@
-[English](README.md) | [简体中文](README.zh-CN.md)
+**🌐 语言 / Language：[简体中文](README.md) | [English](README.en.md)**
 
 # dioramafit
 
@@ -47,28 +47,28 @@ irm https://raw.githubusercontent.com/xiaoyuzhou21/dioramafit/main/install.ps1 |
 
 ## 安装
 
-从 [Releases](https://github.com/xiaoyuzhou21/dioramafit/releases) 页面下载预编译二进制（当前版本：**v0.1.2**）。v0.1.2 的发布资产如下：
+从 [Releases](https://github.com/xiaoyuzhou21/dioramafit/releases) 页面下载预编译二进制（当前版本：**v0.1.3**）。v0.1.3 的发布资产如下：
 
 | 平台 | 资产文件 |
 | --- | --- |
-| Linux（x86_64） | `dioramafit-v0.1.2-linux-x86_64.tar.gz` |
-| Linux（arm64） | `dioramafit-v0.1.2-linux-arm64.tar.gz` |
-| macOS（Apple Silicon，arm64） | `dioramafit-v0.1.2-macos-arm64.tar.gz` |
-| macOS（Intel，x86_64） | `dioramafit-v0.1.2-macos-x86_64.tar.gz` |
-| Windows（x86_64） | `dioramafit-v0.1.2-windows-x86_64.zip` |
+| Linux（x86_64） | `dioramafit-v0.1.3-linux-x86_64.tar.gz` |
+| Linux（arm64） | `dioramafit-v0.1.3-linux-arm64.tar.gz` |
+| macOS（Apple Silicon，arm64） | `dioramafit-v0.1.3-macos-arm64.tar.gz` |
+| macOS（Intel，x86_64） | `dioramafit-v0.1.3-macos-x86_64.tar.gz` |
+| Windows（x86_64） | `dioramafit-v0.1.3-windows-x86_64.zip` |
 | 离线演示页 | `dioramafit-demo.html` |
 | 校验和 | `SHA256SUMS.txt` |
 
-每个压缩包内含一个同名文件夹（例如 `dioramafit-v0.1.2-linux-x86_64/`），里面是 `dioramafit` 二进制（Windows 为 `dioramafit.exe`）及 LICENSE 与两份 README。Linux/macOS 上：
+每个压缩包内含一个同名文件夹（例如 `dioramafit-v0.1.3-linux-x86_64/`），里面是 `dioramafit` 二进制（Windows 为 `dioramafit.exe`）及 LICENSE 与中英 README。Linux/macOS 上：
 
 ```bash
-tar -xzf dioramafit-v0.1.2-linux-x86_64.tar.gz
-cd dioramafit-v0.1.2-linux-x86_64
+tar -xzf dioramafit-v0.1.3-linux-x86_64.tar.gz
+cd dioramafit-v0.1.3-linux-x86_64
 chmod +x ./dioramafit
 ./dioramafit --version
 ```
 
-（压缩包与文件夹名换成你平台的那份。）Windows 上解压 `dioramafit-v0.1.2-windows-x86_64.zip`，运行解压文件夹内的 `dioramafit.exe`。下载后可在资产所在目录用 `sha256sum -c SHA256SUMS.txt`（macOS：`shasum -a 256 -c SHA256SUMS.txt`）校验。`dioramafit-demo.html` 是自包含的离线演示页，用浏览器打开即可，无需安装（源码：[`demo/index.html`](demo/index.html)）。
+（压缩包与文件夹名换成你平台的那份。）Windows 上解压 `dioramafit-v0.1.3-windows-x86_64.zip`，运行解压文件夹内的 `dioramafit.exe`。下载后可在资产所在目录用 `sha256sum -c SHA256SUMS.txt`（macOS：`shasum -a 256 -c SHA256SUMS.txt`）校验。`dioramafit-demo.html` 是自包含的离线演示页，用浏览器打开即可，无需安装（源码：[`demo/index.html`](demo/index.html)）。
 
 也可以用 Rust 工具链从源码构建：
 
@@ -78,7 +78,7 @@ cd dioramafit
 cargo build --release
 ```
 
-二进制体积：**481,696 字节**（Linux x86_64 release，strip 后实测）——零依赖、无网络。
+二进制体积：**493,984 字节**（Linux x86_64 release，strip 后实测）——零依赖、无网络。
 
 ## 用法
 
@@ -103,13 +103,14 @@ dioramafit --seed 123 --theme snow -o winter.glb --no-preview
 | `--no-preview` | 不写 PNG 预览图 | 关闭（即默认写预览） |
 | `--manifest <file.json>` | 同时把 JSON manifest 写到此文件 | —（不写） |
 | `--json` | 把 JSON manifest 输出到 stdout（代替文字摘要） | 关闭 |
+| `--lang <zh\|en>` | 帮助、摘要与错误信息的界面语言 | 跟随 locale（`LC_ALL` > `LC_MESSAGES` > `LANG`，含 `zh` 即中文） |
 | `themes` | 子命令：列出可用主题（`themes --json` 输出 JSON） | — |
 | `--version` | 输出版本号并退出 | — |
 | `--help` | 输出帮助并退出 | — |
 
 所以直接运行 `dioramafit` 会写出 `diorama.glb` 与其预览图 `diorama.png`（种子 42、`harbor-night`、尺寸 11）。
 
-你所用构建的确切选项列表，以 `dioramafit --help` 为准。
+你所用构建的确切选项列表，以 `dioramafit --help` 为准。界面双语：`--lang zh` / `--lang en` 放在任意位置（含与 `--help` 同用）优先，不指定则跟随系统 locale；JSON 字段名两种语言下都保持英文。离线演示页中文默认，带 English 切换按钮。
 
 ## 主题
 

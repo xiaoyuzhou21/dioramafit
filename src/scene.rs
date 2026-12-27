@@ -73,6 +73,7 @@ pub fn shade(color: Rgb, face: usize) -> Rgb {
 pub struct Theme {
     pub name: &'static str,
     pub description: &'static str,
+    pub description_zh: &'static str,
     pub bg: Rgb,
     pub bg_decor: Rgb,
     pub water: Rgb,
@@ -127,6 +128,7 @@ pub const THEMES: [Theme; 5] = [
     Theme {
         name: "harbor-night",
         description: "Moonlit harbour island: lighthouse, dock, warm lit windows",
+        description_zh: "月光下的港湾小岛：灯塔、码头、暖黄亮窗",
         bg: rgb(0x0b1026),
         bg_decor: rgb(0xf4ead0),
         water: rgb(0x14365e),
@@ -155,6 +157,7 @@ pub const THEMES: [Theme; 5] = [
     Theme {
         name: "forest-day",
         description: "Sunny forest village with a great tree and flower meadows",
+        description_zh: "阳光下的森林村庄：大树与繁花草甸",
         bg: rgb(0xbfe3f2),
         bg_decor: rgb(0xffdf6b),
         water: rgb(0x3a9ad9),
@@ -183,6 +186,7 @@ pub const THEMES: [Theme; 5] = [
     Theme {
         name: "desert",
         description: "Adobe oasis town: flat roofs, cacti, a stone well",
+        description_zh: "土坯绿洲小镇：平顶屋、仙人掌、石井",
         bg: rgb(0xf7d9a8),
         bg_decor: rgb(0xffb84d),
         water: rgb(0x2fb3a6),
@@ -211,6 +215,7 @@ pub const THEMES: [Theme; 5] = [
     Theme {
         name: "snow",
         description: "Snowy pine village: snow-capped roofs, frozen shore, a snowman",
+        description_zh: "雪原松林村庄：积雪屋顶、冰封岸线、雪人",
         bg: rgb(0xdfeaf5),
         bg_decor: rgb(0xffffff),
         water: rgb(0x9fd0e8),
@@ -239,6 +244,7 @@ pub const THEMES: [Theme; 5] = [
     Theme {
         name: "autumn",
         description: "Maple-red autumn village: golden meadows, a great maple, low sun",
+        description_zh: "枫红秋日村庄：金色草甸、大枫树、低阳",
         bg: rgb(0xf6dfc0),
         bg_decor: rgb(0xff9e57),
         water: rgb(0x2e7d9b),
