@@ -12,6 +12,26 @@ dioramafit --seed 42 --theme harbor-night -o city.glb --preview city.png --json
 ![Forest day diorama preview](docs/forest-day-seed42.png)
 ![Desert diorama preview](docs/desert-seed42.png)
 
+## Install (one line / let your AI do it / manual)
+
+macOS / Linux, one line (detects OS/arch, verifies SHA256, installs to `~/.local/bin`, no sudo):
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/xiaoyuzhou21/dioramafit/main/install.sh | sh
+```
+
+Windows PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/xiaoyuzhou21/dioramafit/main/install.ps1 | iex
+```
+
+> Wary of `curl | sh`? Fair. The script is short — read [install.sh](install.sh) first, or grab the package for your OS from [Releases](https://github.com/xiaoyuzhou21/dioramafit/releases) and check it against `SHA256SUMS.txt`. Verify with `dioramafit --version`.
+
+**Let your AI install it** — paste this one sentence to your AI agent:
+
+> Please install dioramafit for me: download the build for my OS from the latest Release at https://github.com/xiaoyuzhou21/dioramafit, verify its SHA256, put it on my PATH, run `dioramafit --version` to verify, then tell me how to use it (in one line: generate a miniature island from a seed: `dioramafit --seed 42 --theme harbor-night`).
+
 ## What it does
 
 - **Seeded generation**: a single integer seed deterministically lays out a miniature island — terrain, water, buildings, trees, and props arranged on a small grid.
