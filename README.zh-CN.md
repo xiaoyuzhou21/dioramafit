@@ -11,6 +11,7 @@ dioramafit --seed 42 --theme harbor-night -o city.glb --preview city.png --json
 ![夜港主题微缩岛屿预览](docs/harbor-night-seed42.png)
 ![白日森林主题微缩岛屿预览](docs/forest-day-seed42.png)
 ![沙漠主题微缩岛屿预览](docs/desert-seed42.png)
+![秋日主题微缩岛屿预览](docs/autumn-seed42.png)
 
 ## 安装（一键 / 让 AI 装 / 手动）
 
@@ -46,28 +47,28 @@ irm https://raw.githubusercontent.com/xiaoyuzhou21/dioramafit/main/install.ps1 |
 
 ## 安装
 
-从 [Releases](https://github.com/xiaoyuzhou21/dioramafit/releases) 页面下载预编译二进制（当前版本：**v0.1.1**）。v0.1.1 的发布资产如下：
+从 [Releases](https://github.com/xiaoyuzhou21/dioramafit/releases) 页面下载预编译二进制（当前版本：**v0.1.2**）。v0.1.2 的发布资产如下：
 
 | 平台 | 资产文件 |
 | --- | --- |
-| Linux（x86_64） | `dioramafit-v0.1.1-linux-x86_64.tar.gz` |
-| Linux（arm64） | `dioramafit-v0.1.1-linux-arm64.tar.gz` |
-| macOS（Apple Silicon，arm64） | `dioramafit-v0.1.1-macos-arm64.tar.gz` |
-| macOS（Intel，x86_64） | `dioramafit-v0.1.1-macos-x86_64.tar.gz` |
-| Windows（x86_64） | `dioramafit-v0.1.1-windows-x86_64.zip` |
+| Linux（x86_64） | `dioramafit-v0.1.2-linux-x86_64.tar.gz` |
+| Linux（arm64） | `dioramafit-v0.1.2-linux-arm64.tar.gz` |
+| macOS（Apple Silicon，arm64） | `dioramafit-v0.1.2-macos-arm64.tar.gz` |
+| macOS（Intel，x86_64） | `dioramafit-v0.1.2-macos-x86_64.tar.gz` |
+| Windows（x86_64） | `dioramafit-v0.1.2-windows-x86_64.zip` |
 | 离线演示页 | `dioramafit-demo.html` |
 | 校验和 | `SHA256SUMS.txt` |
 
-每个压缩包内含一个同名文件夹（例如 `dioramafit-v0.1.1-linux-x86_64/`），里面是 `dioramafit` 二进制（Windows 为 `dioramafit.exe`）及 LICENSE 与两份 README。Linux/macOS 上：
+每个压缩包内含一个同名文件夹（例如 `dioramafit-v0.1.2-linux-x86_64/`），里面是 `dioramafit` 二进制（Windows 为 `dioramafit.exe`）及 LICENSE 与两份 README。Linux/macOS 上：
 
 ```bash
-tar -xzf dioramafit-v0.1.1-linux-x86_64.tar.gz
-cd dioramafit-v0.1.1-linux-x86_64
+tar -xzf dioramafit-v0.1.2-linux-x86_64.tar.gz
+cd dioramafit-v0.1.2-linux-x86_64
 chmod +x ./dioramafit
 ./dioramafit --version
 ```
 
-（压缩包与文件夹名换成你平台的那份。）Windows 上解压 `dioramafit-v0.1.1-windows-x86_64.zip`，运行解压文件夹内的 `dioramafit.exe`。下载后可在资产所在目录用 `sha256sum -c SHA256SUMS.txt`（macOS：`shasum -a 256 -c SHA256SUMS.txt`）校验。`dioramafit-demo.html` 是自包含的离线演示页，用浏览器打开即可，无需安装（源码：[`demo/index.html`](demo/index.html)）。
+（压缩包与文件夹名换成你平台的那份。）Windows 上解压 `dioramafit-v0.1.2-windows-x86_64.zip`，运行解压文件夹内的 `dioramafit.exe`。下载后可在资产所在目录用 `sha256sum -c SHA256SUMS.txt`（macOS：`shasum -a 256 -c SHA256SUMS.txt`）校验。`dioramafit-demo.html` 是自包含的离线演示页，用浏览器打开即可，无需安装（源码：[`demo/index.html`](demo/index.html)）。
 
 也可以用 Rust 工具链从源码构建：
 
@@ -77,7 +78,7 @@ cd dioramafit
 cargo build --release
 ```
 
-二进制体积：**477,600 字节**（Linux x86_64 release，strip 后实测）——零依赖、无网络。
+二进制体积：**481,696 字节**（Linux x86_64 release，strip 后实测）——零依赖、无网络。
 
 ## 用法
 
@@ -118,6 +119,7 @@ dioramafit --seed 123 --theme snow -o winter.glb --no-preview
 | `forest-day` | 白日的绿色岛屿：树木、小路、村舍 |
 | `desert` | 沙地、岩石与稀疏的旱地物件，明亮天空下 |
 | `snow` | 安静的冬日岛屿：积雪的地面与屋顶 |
+| `autumn` | 枫红圆树与金色草甸，低阳下的秋日小村 |
 
 ## 确定性种子
 

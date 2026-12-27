@@ -12,7 +12,7 @@ use serde::Serialize;
 use tauri::{AppHandle, Manager};
 use tauri_plugin_opener::OpenerExt;
 
-const THEMES: [&str; 4] = ["harbor-night", "forest-day", "desert", "snow"];
+const THEMES: [&str; 5] = ["harbor-night", "forest-day", "desert", "snow", "autumn"];
 const MIN_SIZE: u32 = 7;
 const MAX_SIZE: u32 = 21;
 

@@ -4,6 +4,21 @@ All notable changes to dioramafit are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.2] - 2026-12-28
+
+### Added
+
+- Fifth theme, `autumn`: maple-red round trees, golden meadows,
+  fallen-leaf patches, a great maple landmark, and a low sun in the
+  preview. Available everywhere the other themes are: CLI `--theme`,
+  MCP `diorama_generate`, the offline demo page, and the desktop app
+  source.
+
+Existing themes are unchanged (same `algo_version` 1): at seed 42
+all four pre-existing themes produce GLBs identical to v0.1.1 apart
+from the embedded generator version string, and pixel-identical
+previews (only the PNG `Software` text chunk changes).
+
 ## [0.1.1] - 2026-12-28
 
 ### Fixed

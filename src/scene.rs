@@ -123,7 +123,7 @@ pub enum Landmark {
     Snowman,
 }
 
-pub const THEMES: [Theme; 4] = [
+pub const THEMES: [Theme; 5] = [
     Theme {
         name: "harbor-night",
         description: "Moonlit harbour island: lighthouse, dock, warm lit windows",
@@ -235,6 +235,34 @@ pub const THEMES: [Theme; 4] = [
         tree_style: TreeStyle::SnowPine,
         landmark: Landmark::Snowman,
         tree_density: 340,
+    },
+    Theme {
+        name: "autumn",
+        description: "Maple-red autumn village: golden meadows, a great maple, low sun",
+        bg: rgb(0xf6dfc0),
+        bg_decor: rgb(0xff9e57),
+        water: rgb(0x2e7d9b),
+        water_alt: rgb(0x4da3b8),
+        shore: rgb(0xe8c88f),
+        ground: rgb(0xc9a24b),
+        ground_alt: rgb(0xb98a3e),
+        cliff: rgb(0x7a5233),
+        plinth: rgb(0x4a3220),
+        trunk: rgb(0x5d3a22),
+        leaf: rgb(0xd95f33),
+        leaf_alt: rgb(0xe88f3a),
+        rock: rgb(0x8a7a68),
+        walls: [rgb(0xf6ead2), rgb(0xeed9b8), rgb(0xe3c39a)],
+        roofs: [rgb(0x8a3b2e), rgb(0x6b4423), rgb(0xa8482e)],
+        window: rgb(0xffd76a),
+        door: rgb(0x5a3a22),
+        accent: rgb(0xc0392b),
+        accent_alt: rgb(0xf2c14e),
+        dock: rgb(0xa87c50),
+        roof_style: RoofStyle::Gable,
+        tree_style: TreeStyle::Round,
+        landmark: Landmark::GreatTree,
+        tree_density: 400,
     },
 ];
 
@@ -529,7 +557,7 @@ pub fn generate(seed: u64, theme: &'static Theme, size: u32) -> Scene {
         } else if roll < theme.tree_density + 70 {
             occupied[idx(i, j)] = true;
             build_rock(theme, &mut rng, cx, cy, top, &mut boxes);
-        } else if roll < theme.tree_density + 150 && theme.name == "forest-day" {
+        } else if roll < theme.tree_density + 150 && matches!(theme.name, "forest-day" | "autumn") {
             occupied[idx(i, j)] = true;
             build_flowers(theme, &mut rng, cx, cy, top, &mut boxes);
         } else if roll < theme.tree_density + 120 && theme.name == "harbor-night" {

@@ -11,6 +11,7 @@ dioramafit --seed 42 --theme harbor-night -o city.glb --preview city.png --json
 ![Harbor at night diorama preview](docs/harbor-night-seed42.png)
 ![Forest day diorama preview](docs/forest-day-seed42.png)
 ![Desert diorama preview](docs/desert-seed42.png)
+![Autumn diorama preview](docs/autumn-seed42.png)
 
 ## Install (one line / let your AI do it / manual)
 
@@ -46,28 +47,28 @@ irm https://raw.githubusercontent.com/xiaoyuzhou21/dioramafit/main/install.ps1 |
 
 ## Install
 
-Download a prebuilt binary from the [Releases](https://github.com/xiaoyuzhou21/dioramafit/releases) page (current version: **v0.1.1**). The v0.1.1 release assets are:
+Download a prebuilt binary from the [Releases](https://github.com/xiaoyuzhou21/dioramafit/releases) page (current version: **v0.1.2**). The v0.1.2 release assets are:
 
 | Platform | Asset |
 | --- | --- |
-| Linux (x86_64) | `dioramafit-v0.1.1-linux-x86_64.tar.gz` |
-| Linux (arm64) | `dioramafit-v0.1.1-linux-arm64.tar.gz` |
-| macOS (Apple Silicon, arm64) | `dioramafit-v0.1.1-macos-arm64.tar.gz` |
-| macOS (Intel, x86_64) | `dioramafit-v0.1.1-macos-x86_64.tar.gz` |
-| Windows (x86_64) | `dioramafit-v0.1.1-windows-x86_64.zip` |
+| Linux (x86_64) | `dioramafit-v0.1.2-linux-x86_64.tar.gz` |
+| Linux (arm64) | `dioramafit-v0.1.2-linux-arm64.tar.gz` |
+| macOS (Apple Silicon, arm64) | `dioramafit-v0.1.2-macos-arm64.tar.gz` |
+| macOS (Intel, x86_64) | `dioramafit-v0.1.2-macos-x86_64.tar.gz` |
+| Windows (x86_64) | `dioramafit-v0.1.2-windows-x86_64.zip` |
 | Offline demo page | `dioramafit-demo.html` |
 | Checksums | `SHA256SUMS.txt` |
 
-Each archive contains a folder (for example `dioramafit-v0.1.1-linux-x86_64/`) holding the `dioramafit` binary (`dioramafit.exe` on Windows) plus LICENSE and the READMEs. On Linux/macOS:
+Each archive contains a folder (for example `dioramafit-v0.1.2-linux-x86_64/`) holding the `dioramafit` binary (`dioramafit.exe` on Windows) plus LICENSE and the READMEs. On Linux/macOS:
 
 ```bash
-tar -xzf dioramafit-v0.1.1-linux-x86_64.tar.gz
-cd dioramafit-v0.1.1-linux-x86_64
+tar -xzf dioramafit-v0.1.2-linux-x86_64.tar.gz
+cd dioramafit-v0.1.2-linux-x86_64
 chmod +x ./dioramafit
 ./dioramafit --version
 ```
 
-(Use your platform's archive and folder names.) On Windows, unzip `dioramafit-v0.1.1-windows-x86_64.zip` and run `dioramafit.exe` inside the extracted folder. Verify downloads against `SHA256SUMS.txt` with `sha256sum -c SHA256SUMS.txt` (macOS: `shasum -a 256 -c SHA256SUMS.txt`) in the folder containing the downloaded assets. `dioramafit-demo.html` is a self-contained offline demo page — open it in a browser, no install needed (source: [`demo/index.html`](demo/index.html)).
+(Use your platform's archive and folder names.) On Windows, unzip `dioramafit-v0.1.2-windows-x86_64.zip` and run `dioramafit.exe` inside the extracted folder. Verify downloads against `SHA256SUMS.txt` with `sha256sum -c SHA256SUMS.txt` (macOS: `shasum -a 256 -c SHA256SUMS.txt`) in the folder containing the downloaded assets. `dioramafit-demo.html` is a self-contained offline demo page — open it in a browser, no install needed (source: [`demo/index.html`](demo/index.html)).
 
 Or build from source with a Rust toolchain:
 
@@ -77,7 +78,7 @@ cd dioramafit
 cargo build --release
 ```
 
-Binary size: **477,600 bytes** (Linux x86_64 release, stripped, measured) — zero dependencies, no network.
+Binary size: **481,696 bytes** (Linux x86_64 release, stripped, measured) — zero dependencies, no network.
 
 ## Usage
 
@@ -118,6 +119,7 @@ Run `dioramafit --help` for the authoritative option list of your build.
 | `forest-day` | Green island in daylight: trees, paths, cottages |
 | `desert` | Sand, rock, and sparse dry-land props under a bright sky |
 | `snow` | A quiet winter island: snow-covered ground and roofs |
+| `autumn` | Maple-red round trees and golden meadows under a low sun |
 
 ## Deterministic seeds
 

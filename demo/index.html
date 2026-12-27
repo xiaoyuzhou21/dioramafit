@@ -58,7 +58,7 @@ canvas{display:block;width:100%;aspect-ratio:1/1;touch-action:manipulation}
 .btn.primary{background:linear-gradient(145deg,#ffd479,#f5a94b);color:#3a2403;border-color:transparent;
   box-shadow:0 10px 26px rgba(245,169,75,.28)}
 .btn:focus-visible,.pill:focus-visible,input:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
-.themes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.themes{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:12px}
 .pill{appearance:none;cursor:pointer;text-align:left;border:1px solid var(--line);border-radius:16px;
   padding:12px 14px;color:var(--ink);background:rgba(5,16,30,.5);font:inherit;transition:all .15s}
 .pill:hover{transform:translateY(-1px)}
@@ -220,7 +220,7 @@ function rngFrom(seedStr){
   };
 }
 
-/* ---------- 四主题 ---------- */
+/* ---------- 五主题 ---------- */
 const THEMES={
   "harbor-night":{name:"夜港",desc:"harbor-night · 深蓝海面 · 暖黄亮窗",dot:"#ffd479",
     sky:["#0b1026","#12224a","#1b3a5e"],stars:.9,moon:true,
@@ -245,7 +245,13 @@ const THEMES={
     water:"#9fd0e8",waterHi:"#c2e2f2",sand:"#eef4f8",grass:["#f4f8fb","#e8f0f8","#e2ecf4"],
     rock:"#8a97a5",dirt:"#7a8a99",trunk:"#5d4630",leaf:["#2c5f4a","#3a7a5c","#eef4fb"],
     wall:["#c98a5a","#b87a4e","#dba06e"],roof:["#7a3b2e","#5d4a6b","#8a4a34"],
-    win:"#ffd76a",winOff:"#5a6a7e",glow:"rgba(255,215,106,.45)"}
+    win:"#ffd76a",winOff:"#5a6a7e",glow:"rgba(255,215,106,.45)"},
+  "autumn":{name:"秋日枫村",desc:"autumn · 枫红大树 · 金色草甸",dot:"#d95f33",
+    sky:["#f6dfc0","#f9e8cc","#eecfa4"],stars:0,moon:false,
+    water:"#2e7d9b",waterHi:"#4da3b8",sand:"#e8c88f",grass:["#c9a24b","#d4ae57","#b98a3e"],
+    rock:"#8a7a68",dirt:"#7a5233",trunk:"#5d3a22",leaf:["#d95f33","#e88f3a","#c0392b"],
+    wall:["#f6ead2","#eed9b8","#e3c39a"],roof:["#8a3b2e","#6b4423","#a8482e"],
+    win:"#ffd76a",winOff:"#7a5a3a",glow:"rgba(255,215,106,.4)"}
 };
 const THEME_KEYS=Object.keys(THEMES);
 let themeKey="harbor-night", seedStr="42", seedInvalid=false;

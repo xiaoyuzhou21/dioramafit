@@ -54,6 +54,7 @@ output { font-size: 22px; font-weight: 800; color: var(--acc); min-width: 2ch; t
 .swatch.forest { background: linear-gradient(160deg, #bfe8ff, #57b96a 65%, #2e7d46); }
 .swatch.desert { background: linear-gradient(160deg, #ffe3ae, #e8a75c 60%, #b96a35); }
 .swatch.snow   { background: linear-gradient(160deg, #eaf4ff, #a9c8e8 60%, #5f87b3); }
+.swatch.autumn { background: linear-gradient(160deg, #f6dfc0, #e88f3a 60%, #c0392b); }
 .size-row, .dir-row { margin-top: 18px; }
 .path { margin: 0; padding: 12px 14px; color: var(--mut); background: rgba(5, 13, 24, .65);
         border: 1px solid var(--line); border-radius: 12px; word-break: break-all; font-size: 14px; }

@@ -7,7 +7,8 @@ description: Generate seeded miniature island/village dioramas as GLB + isometri
 
 `dioramafit` turns a seed into a miniature island diorama: terrain,
 water, shore, trees, rocks, houses with lit windows, and a theme
-landmark (lighthouse + dock, great tree, oasis well, or snowman).
+landmark (lighthouse + dock, great tree, oasis well, or snowman;
+the autumn theme reuses the great tree as a maple).
 One command writes:
 
 - a **GLB** model (binary glTF 2.0, Y-up, baked vertex colours,
@@ -43,7 +44,7 @@ dioramafit --help
 | Option | Default | Notes |
 | --- | --- | --- |
 | `--seed <N>` | `42` | Unsigned 64-bit integer |
-| `--theme <NAME>` | `harbor-night` | `harbor-night`, `forest-day`, `desert`, `snow` |
+| `--theme <NAME>` | `harbor-night` | `harbor-night`, `forest-day`, `desert`, `snow`, `autumn` |
 | `--size <N>` | `11` | Island grid size, 7..=21 |
 | `-o`, `--out <PATH>` | `diorama.glb` | GLB output path |
 | `--preview <PATH>` | `--out` with `.png` extension | Isometric PNG preview |
@@ -62,7 +63,7 @@ exit **1**. Outputs are written via temporary files renamed into place.
 
 ```json
 {"seed":42,"theme":"harbor-night","size":11,"algo_version":1,
- "generator":"dioramafit 0.1.1","boxes":289,"triangles":3468,
+ "generator":"dioramafit 0.1.2","boxes":289,"triangles":3468,
  "colors":62,"houses":9,"trees":13,"glb_bytes":209344,
  "preview_bytes":23467,"preview_width":1024,"preview_height":768,
  "files":["city.glb","city.png"]}
@@ -96,7 +97,7 @@ One tool, `diorama_generate`:
 | `out` | string | yes | GLB path to write; parent directory must exist |
 | `preview` | string | no | PNG preview path; omitted = no preview |
 | `seed` | integer ≥ 0 | no | Default 42 |
-| `theme` | string | no | One of the four themes; default `harbor-night` |
+| `theme` | string | no | One of the five themes; default `harbor-night` |
 | `size` | integer 7..=21 | no | Default 11 |
 
 The server only writes to paths the caller explicitly passes — it
@@ -115,10 +116,13 @@ answered, per JSON-RPC.
   well, turquoise water.
 - `snow` — snowy pine village: snow-capped roofs and pines, frozen
   shore, a snowman, falling snow.
+- `autumn` — maple-red round trees, golden meadows, fallen-leaf
+  patches, a great maple, low sun.
 
 Example previews (seed 42, size 11) live in `docs/`:
 `docs/harbor-night-seed42.png`, `docs/forest-day-seed42.png`,
-`docs/desert-seed42.png`.
+`docs/desert-seed42.png`,
+`docs/autumn-seed42.png`.
 
 ## Building
 

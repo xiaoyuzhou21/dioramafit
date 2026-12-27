@@ -167,7 +167,7 @@ fn decorate(canvas: &mut Canvas, scene: &Scene) {
                 theme.bg,
             );
         }
-        "forest-day" | "desert" => {
+        "forest-day" | "desert" | "autumn" => {
             canvas.disc(
                 w * 0.88,
                 h * 0.14,

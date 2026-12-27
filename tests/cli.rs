@@ -272,7 +272,7 @@ fn size_and_seed_extremes() {
             String::from_utf8_lossy(&out.stderr)
         );
     }
-    for theme in ["harbor-night", "forest-day", "desert", "snow"] {
+    for theme in ["harbor-night", "forest-day", "desert", "snow", "autumn"] {
         let out = run(&["--theme", theme, "-o", "t.glb", "--no-preview"], &dir.0);
         assert!(out.status.success(), "theme {theme}");
     }
@@ -326,7 +326,7 @@ fn themes_help_and_version() {
     let out = run(&["themes"], &dir.0);
     assert!(out.status.success());
     let text = stdout(&out);
-    for name in ["harbor-night", "forest-day", "desert", "snow"] {
+    for name in ["harbor-night", "forest-day", "desert", "snow", "autumn"] {
         assert!(text.contains(name), "themes missing {name}");
     }
     let out = run(&["themes", "--json"], &dir.0);
