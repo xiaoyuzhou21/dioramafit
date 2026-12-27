@@ -46,28 +46,28 @@ irm https://raw.githubusercontent.com/xiaoyuzhou21/dioramafit/main/install.ps1 |
 
 ## 安装
 
-从 [Releases](https://github.com/xiaoyuzhou21/dioramafit/releases) 页面下载预编译二进制（当前版本：**v0.1.0**）。v0.1.0 的发布资产如下：
+从 [Releases](https://github.com/xiaoyuzhou21/dioramafit/releases) 页面下载预编译二进制（当前版本：**v0.1.1**）。v0.1.1 的发布资产如下：
 
 | 平台 | 资产文件 |
 | --- | --- |
-| Linux（x86_64） | `dioramafit-v0.1.0-linux-x86_64.tar.gz` |
-| Linux（arm64） | `dioramafit-v0.1.0-linux-arm64.tar.gz` |
-| macOS（Apple Silicon，arm64） | `dioramafit-v0.1.0-macos-arm64.tar.gz` |
-| macOS（Intel，x86_64） | `dioramafit-v0.1.0-macos-x86_64.tar.gz` |
-| Windows（x86_64） | `dioramafit-v0.1.0-windows-x86_64.zip` |
+| Linux（x86_64） | `dioramafit-v0.1.1-linux-x86_64.tar.gz` |
+| Linux（arm64） | `dioramafit-v0.1.1-linux-arm64.tar.gz` |
+| macOS（Apple Silicon，arm64） | `dioramafit-v0.1.1-macos-arm64.tar.gz` |
+| macOS（Intel，x86_64） | `dioramafit-v0.1.1-macos-x86_64.tar.gz` |
+| Windows（x86_64） | `dioramafit-v0.1.1-windows-x86_64.zip` |
 | 离线演示页 | `dioramafit-demo.html` |
 | 校验和 | `SHA256SUMS.txt` |
 
-每个压缩包内含一个同名文件夹（例如 `dioramafit-v0.1.0-linux-x86_64/`），里面是 `dioramafit` 二进制（Windows 为 `dioramafit.exe`）及 LICENSE 与两份 README。Linux/macOS 上：
+每个压缩包内含一个同名文件夹（例如 `dioramafit-v0.1.1-linux-x86_64/`），里面是 `dioramafit` 二进制（Windows 为 `dioramafit.exe`）及 LICENSE 与两份 README。Linux/macOS 上：
 
 ```bash
-tar -xzf dioramafit-v0.1.0-linux-x86_64.tar.gz
-cd dioramafit-v0.1.0-linux-x86_64
+tar -xzf dioramafit-v0.1.1-linux-x86_64.tar.gz
+cd dioramafit-v0.1.1-linux-x86_64
 chmod +x ./dioramafit
 ./dioramafit --version
 ```
 
-（压缩包与文件夹名换成你平台的那份。）Windows 上解压 `dioramafit-v0.1.0-windows-x86_64.zip`，运行解压文件夹内的 `dioramafit.exe`。下载后可在资产所在目录用 `sha256sum -c SHA256SUMS.txt`（macOS：`shasum -a 256 -c SHA256SUMS.txt`）校验。`dioramafit-demo.html` 是自包含的离线演示页，用浏览器打开即可，无需安装（源码：[`demo/index.html`](demo/index.html)）。
+（压缩包与文件夹名换成你平台的那份。）Windows 上解压 `dioramafit-v0.1.1-windows-x86_64.zip`，运行解压文件夹内的 `dioramafit.exe`。下载后可在资产所在目录用 `sha256sum -c SHA256SUMS.txt`（macOS：`shasum -a 256 -c SHA256SUMS.txt`）校验。`dioramafit-demo.html` 是自包含的离线演示页，用浏览器打开即可，无需安装（源码：[`demo/index.html`](demo/index.html)）。
 
 也可以用 Rust 工具链从源码构建：
 
@@ -125,7 +125,7 @@ dioramafit --seed 123 --theme snow -o winter.glb --no-preview
 
 ## MCP
 
-dioramafit 可以作为 MCP（Model Context Protocol）服务器使用，把微缩岛屿生成暴露为一个工具，供支持 MCP 的 agent 与编辑器直接调用。该工具的输入与命令行一致——`seed`、`theme`、`size`、输出 GLB 路径与可选的预览路径——并返回所生成内容的 JSON 摘要，agent 生成场景后立刻知道模型与预览落在哪里。用 `dioramafit mcp` 启动（stdio JSON-RPC），工具名为 `diorama_generate`。
+dioramafit 可以作为 MCP（Model Context Protocol）服务器使用，把微缩岛屿生成暴露为一个工具，供支持 MCP 的 agent 与编辑器直接调用。该工具的输入与命令行一致——`seed`、`theme`、`size`、输出 GLB 路径与可选的预览路径——并返回所生成内容的 JSON 摘要，agent 生成场景后立刻知道模型与预览落在哪里。用 `dioramafit mcp` 启动（stdio JSON-RPC），工具名为 `diorama_generate`。服务器会协商 MCP 协议版本（支持 `2024-11-05`、`2025-03-26`），对畸形输入严格处理：非法 UTF-8、JSON 重复键、非对象消息、超过 1 MiB 的消息都会得到 JSON-RPC 错误回复，而不会终止会话。
 
 ## SKILL
 

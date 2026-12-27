@@ -62,7 +62,7 @@ exit **1**. Outputs are written via temporary files renamed into place.
 
 ```json
 {"seed":42,"theme":"harbor-night","size":11,"algo_version":1,
- "generator":"dioramafit 0.1.0","boxes":289,"triangles":3468,
+ "generator":"dioramafit 0.1.1","boxes":289,"triangles":3468,
  "colors":62,"houses":9,"trees":13,"glb_bytes":209344,
  "preview_bytes":23467,"preview_width":1024,"preview_height":768,
  "files":["city.glb","city.png"]}

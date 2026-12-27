@@ -227,6 +227,13 @@ impl Parser<'_> {
         loop {
             self.skip_ws();
             let key = self.string()?;
+            // Duplicate names are ambiguous (parsers disagree on
+            // first-wins vs last-wins); for a protocol that writes
+            // files to caller-supplied paths, reject them outright
+            // instead of silently picking one.
+            if pairs.iter().any(|(k, _)| *k == key) {
+                return Err(format!("duplicate key {key:?} at byte {}", self.pos));
+            }
             self.skip_ws();
             self.expect(b':')?;
             self.skip_ws();
@@ -433,6 +440,8 @@ mod tests {
             "1.",
             "\"unterminated",
             "{} x",
+            "{\"a\":1,\"a\":2}",         // duplicate key
+            "{\"a\":{\"b\":1,\"b\":2}}", // nested duplicate key
         ] {
             assert!(parse(bad).is_err(), "should reject {bad:?}");
         }

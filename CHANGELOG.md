@@ -4,6 +4,24 @@ All notable changes to dioramafit are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.1] - 2026-12-28
+
+### Fixed
+
+- MCP stdio server no longer dies on a malformed line: invalid UTF-8,
+  invalid JSON (including duplicate object keys, now rejected by the
+  parser instead of silently taking the first value), and messages
+  over 1 MiB each get a `-32700` parse-error reply and the session
+  continues. Non-object messages (including JSON-RPC batch arrays)
+  get `-32600` instead of being silently dropped.
+- MCP `initialize` negotiates the protocol version: supported
+  revisions (`2024-11-05`, `2025-03-26`) are echoed, anything else
+  is answered with the latest supported revision instead of echoing
+  an unknown version back.
+
+Seed generation is unchanged (same `algo_version`); identical
+seed/theme/size still produces byte-identical GLB/PNG output.
+
 ## [0.1.0] - 2026-12-28
 
 ### Added

@@ -14,7 +14,18 @@ use crate::json::{parse, Value};
 use crate::obj;
 use crate::scene::{theme_names, DEFAULT_SEED, DEFAULT_SIZE, DEFAULT_THEME, MAX_SIZE, MIN_SIZE};
 
-const DEFAULT_PROTOCOL: &str = "2024-11-05";
+/// Protocol revisions this server actually speaks. Per the MCP
+/// lifecycle spec, `initialize` answers with the client's version when
+/// supported and with the latest supported version otherwise — never
+/// echo an unknown revision back as if it were agreed.
+const SUPPORTED_PROTOCOLS: [&str; 2] = ["2024-11-05", "2025-03-26"];
+const LATEST_PROTOCOL: &str = SUPPORTED_PROTOCOLS[1];
+
+/// Upper bound on one newline-delimited message. Tool arguments are a
+/// handful of short fields, so 1 MiB is generous; the cap keeps a
+/// broken or hostile client from growing the read buffer without
+/// limit by never sending a newline.
+const MAX_MESSAGE_BYTES: usize = 1024 * 1024;
 
 fn tool_definition() -> Value {
     obj! {
@@ -161,6 +172,15 @@ fn call_generate(args: &Value) -> Result<Value, String> {
 /// Handle one JSON-RPC message. Returns `None` for notifications, which
 /// must not be answered.
 fn handle(message: &Value) -> Option<Value> {
+    if !matches!(message, Value::Obj(_)) {
+        // Includes JSON-RPC batch arrays, which MCP no longer uses:
+        // answer with an error instead of silently dropping them.
+        return Some(error_response(
+            Value::Null,
+            -32600,
+            "invalid request: message must be an object",
+        ));
+    }
     let id = message.get("id").cloned();
     let method = message.get("method").and_then(Value::as_str);
 
@@ -177,12 +197,15 @@ fn handle(message: &Value) -> Option<Value> {
 
     match method {
         "initialize" => {
-            let protocol = message
+            let requested = message
                 .get("params")
                 .and_then(|p| p.get("protocolVersion"))
-                .and_then(Value::as_str)
-                .unwrap_or(DEFAULT_PROTOCOL)
-                .to_string();
+                .and_then(Value::as_str);
+            let protocol = match requested {
+                Some(v) if SUPPORTED_PROTOCOLS.contains(&v) => v,
+                _ => LATEST_PROTOCOL,
+            }
+            .to_string();
             Some(result_response(
                 id,
                 obj! {
@@ -235,30 +258,74 @@ fn handle(message: &Value) -> Option<Value> {
     }
 }
 
-/// Serve MCP on stdin/stdout until EOF. Diagnostics, if any, go to
-/// stderr; stdout carries only JSON-RPC messages.
-pub fn serve_stdio() -> std::io::Result<()> {
-    let stdin = std::io::stdin();
-    let stdout = std::io::stdout();
-    let mut reader = stdin.lock();
-    let mut writer = stdout.lock();
-    let mut line = String::new();
+/// Read one newline-delimited message into `buf` (without the
+/// newline). Returns `Ok(None)` at EOF with nothing pending, and
+/// `Ok(Some(too_long))` for a message; when `too_long` is set the
+/// message exceeded [`MAX_MESSAGE_BYTES`], its bytes were discarded
+/// up to the newline, and `buf` must not be parsed.
+fn read_message<R: BufRead>(reader: &mut R, buf: &mut Vec<u8>) -> std::io::Result<Option<bool>> {
+    buf.clear();
+    let mut too_long = false;
+    let mut any = false;
     loop {
-        line.clear();
-        if reader.read_line(&mut line)? == 0 {
-            break; // EOF
+        let chunk = reader.fill_buf()?;
+        if chunk.is_empty() {
+            // EOF: deliver a final unterminated message, if any.
+            return Ok(if any { Some(too_long) } else { None });
         }
-        let trimmed = line.trim();
-        if trimmed.is_empty() {
-            continue;
+        any = true;
+        let (segment, consumed, done) = match chunk.iter().position(|&b| b == b'\n') {
+            Some(i) => (&chunk[..i], i + 1, true),
+            None => (chunk, chunk.len(), false),
+        };
+        if !too_long {
+            if buf.len() + segment.len() > MAX_MESSAGE_BYTES {
+                too_long = true;
+                buf.clear();
+            } else {
+                buf.extend_from_slice(segment);
+            }
         }
-        let response = match parse(trimmed) {
-            Ok(message) => handle(&message),
-            Err(e) => Some(error_response(
+        reader.consume(consumed);
+        if done {
+            return Ok(Some(too_long));
+        }
+    }
+}
+
+/// Serve MCP until EOF. Diagnostics, if any, go to stderr; the writer
+/// carries only JSON-RPC messages. A malformed message (invalid
+/// UTF-8, invalid JSON, oversized) gets a `-32700` parse error and
+/// the server keeps serving — one bad line must not kill the session.
+fn serve<R: BufRead, W: Write>(reader: &mut R, writer: &mut W) -> std::io::Result<()> {
+    let mut buf = Vec::new();
+    while let Some(too_long) = read_message(reader, &mut buf)? {
+        let response = if too_long {
+            Some(error_response(
                 Value::Null,
                 -32700,
-                format!("parse error: {e}"),
-            )),
+                format!("parse error: message exceeds {MAX_MESSAGE_BYTES} bytes"),
+            ))
+        } else {
+            let trimmed = buf.trim_ascii();
+            if trimmed.is_empty() {
+                continue;
+            }
+            match std::str::from_utf8(trimmed) {
+                Err(_) => Some(error_response(
+                    Value::Null,
+                    -32700,
+                    "parse error: message is not valid UTF-8",
+                )),
+                Ok(text) => match parse(text) {
+                    Ok(message) => handle(&message),
+                    Err(e) => Some(error_response(
+                        Value::Null,
+                        -32700,
+                        format!("parse error: {e}"),
+                    )),
+                },
+            }
         };
         if let Some(response) = response {
             writer.write_all(response.to_json().as_bytes())?;
@@ -267,6 +334,12 @@ pub fn serve_stdio() -> std::io::Result<()> {
         }
     }
     Ok(())
+}
+
+pub fn serve_stdio() -> std::io::Result<()> {
+    let stdin = std::io::stdin();
+    let stdout = std::io::stdout();
+    serve(&mut stdin.lock(), &mut stdout.lock())
 }
 
 #[cfg(test)]
@@ -337,6 +410,82 @@ mod tests {
             resp.get("error").unwrap().get("code").unwrap().as_i64(),
             Some(-32602)
         );
+    }
+
+    #[test]
+    fn protocol_version_is_negotiated_not_echoed() {
+        for (requested, expected) in [
+            ("2024-11-05", "2024-11-05"),
+            ("2025-03-26", "2025-03-26"),
+            ("9999-99-99", LATEST_PROTOCOL),
+            ("garbage", LATEST_PROTOCOL),
+        ] {
+            let request = format!(
+                r#"{{"jsonrpc":"2.0","id":1,"method":"initialize","params":{{"protocolVersion":"{requested}"}}}}"#
+            );
+            let resp = rpc(&request).unwrap();
+            assert_eq!(
+                resp.get("result")
+                    .unwrap()
+                    .get("protocolVersion")
+                    .unwrap()
+                    .as_str(),
+                Some(expected),
+                "requested {requested}"
+            );
+        }
+        // Missing protocolVersion also negotiates to the latest.
+        let resp = rpc(r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}"#).unwrap();
+        assert_eq!(
+            resp.get("result")
+                .unwrap()
+                .get("protocolVersion")
+                .unwrap()
+                .as_str(),
+            Some(LATEST_PROTOCOL)
+        );
+    }
+
+    #[test]
+    fn non_object_messages_get_an_error_not_silence() {
+        for text in [
+            r#"[]"#,
+            r#"[{"jsonrpc":"2.0","id":1,"method":"ping"}]"#,
+            "42",
+        ] {
+            let resp = rpc(text).unwrap();
+            assert_eq!(
+                resp.get("error").unwrap().get("code").unwrap().as_i64(),
+                Some(-32600),
+                "message {text}"
+            );
+        }
+    }
+
+    #[test]
+    fn bad_lines_do_not_kill_the_session() {
+        // Invalid UTF-8, a duplicate key, and an oversized line each
+        // get a -32700; the ping after them is still answered.
+        let mut input = Vec::new();
+        input.extend_from_slice(b"\xff\xfe not utf-8\n");
+        input.extend_from_slice(b"{\"jsonrpc\":\"2.0\",\"id\":1,\"id\":2,\"method\":\"ping\"}\n");
+        input.extend(std::iter::repeat_n(b'x', MAX_MESSAGE_BYTES + 1));
+        input.push(b'\n');
+        input.extend_from_slice(b"{\"jsonrpc\":\"2.0\",\"id\":9,\"method\":\"ping\"}\n");
+        let mut reader = std::io::Cursor::new(input);
+        let mut out = Vec::new();
+        serve(&mut reader, &mut out).unwrap();
+        let text = String::from_utf8(out).unwrap();
+        let lines: Vec<Value> = text.lines().map(|l| parse(l).unwrap()).collect();
+        assert_eq!(lines.len(), 4, "responses: {text}");
+        for line in &lines[..3] {
+            assert_eq!(
+                line.get("error").unwrap().get("code").unwrap().as_i64(),
+                Some(-32700)
+            );
+        }
+        assert_eq!(lines[3].get("id").unwrap().as_i64(), Some(9));
+        assert!(lines[3].get("result").is_some());
     }
 
     #[test]

@@ -46,28 +46,28 @@ irm https://raw.githubusercontent.com/xiaoyuzhou21/dioramafit/main/install.ps1 |
 
 ## Install
 
-Download a prebuilt binary from the [Releases](https://github.com/xiaoyuzhou21/dioramafit/releases) page (current version: **v0.1.0**). The v0.1.0 release assets are:
+Download a prebuilt binary from the [Releases](https://github.com/xiaoyuzhou21/dioramafit/releases) page (current version: **v0.1.1**). The v0.1.1 release assets are:
 
 | Platform | Asset |
 | --- | --- |
-| Linux (x86_64) | `dioramafit-v0.1.0-linux-x86_64.tar.gz` |
-| Linux (arm64) | `dioramafit-v0.1.0-linux-arm64.tar.gz` |
-| macOS (Apple Silicon, arm64) | `dioramafit-v0.1.0-macos-arm64.tar.gz` |
-| macOS (Intel, x86_64) | `dioramafit-v0.1.0-macos-x86_64.tar.gz` |
-| Windows (x86_64) | `dioramafit-v0.1.0-windows-x86_64.zip` |
+| Linux (x86_64) | `dioramafit-v0.1.1-linux-x86_64.tar.gz` |
+| Linux (arm64) | `dioramafit-v0.1.1-linux-arm64.tar.gz` |
+| macOS (Apple Silicon, arm64) | `dioramafit-v0.1.1-macos-arm64.tar.gz` |
+| macOS (Intel, x86_64) | `dioramafit-v0.1.1-macos-x86_64.tar.gz` |
+| Windows (x86_64) | `dioramafit-v0.1.1-windows-x86_64.zip` |
 | Offline demo page | `dioramafit-demo.html` |
 | Checksums | `SHA256SUMS.txt` |
 
-Each archive contains a folder (for example `dioramafit-v0.1.0-linux-x86_64/`) holding the `dioramafit` binary (`dioramafit.exe` on Windows) plus LICENSE and the READMEs. On Linux/macOS:
+Each archive contains a folder (for example `dioramafit-v0.1.1-linux-x86_64/`) holding the `dioramafit` binary (`dioramafit.exe` on Windows) plus LICENSE and the READMEs. On Linux/macOS:
 
 ```bash
-tar -xzf dioramafit-v0.1.0-linux-x86_64.tar.gz
-cd dioramafit-v0.1.0-linux-x86_64
+tar -xzf dioramafit-v0.1.1-linux-x86_64.tar.gz
+cd dioramafit-v0.1.1-linux-x86_64
 chmod +x ./dioramafit
 ./dioramafit --version
 ```
 
-(Use your platform's archive and folder names.) On Windows, unzip `dioramafit-v0.1.0-windows-x86_64.zip` and run `dioramafit.exe` inside the extracted folder. Verify downloads against `SHA256SUMS.txt` with `sha256sum -c SHA256SUMS.txt` (macOS: `shasum -a 256 -c SHA256SUMS.txt`) in the folder containing the downloaded assets. `dioramafit-demo.html` is a self-contained offline demo page — open it in a browser, no install needed (source: [`demo/index.html`](demo/index.html)).
+(Use your platform's archive and folder names.) On Windows, unzip `dioramafit-v0.1.1-windows-x86_64.zip` and run `dioramafit.exe` inside the extracted folder. Verify downloads against `SHA256SUMS.txt` with `sha256sum -c SHA256SUMS.txt` (macOS: `shasum -a 256 -c SHA256SUMS.txt`) in the folder containing the downloaded assets. `dioramafit-demo.html` is a self-contained offline demo page — open it in a browser, no install needed (source: [`demo/index.html`](demo/index.html)).
 
 Or build from source with a Rust toolchain:
 
@@ -125,7 +125,7 @@ The seed is the whole recipe. The same `--seed`, `--theme`, and `--size` on the 
 
 ## MCP
 
-dioramafit can be used as an MCP (Model Context Protocol) server, exposing diorama generation as a tool that MCP-capable agents and editors can call directly. The tool takes the same inputs as the CLI — `seed`, `theme`, `size`, output GLB path, and optional preview path — and returns the JSON summary of what was generated, so an agent can generate a scene and immediately know where the model and preview landed. Start it with `dioramafit mcp` (stdio JSON-RPC); the tool is `diorama_generate`.
+dioramafit can be used as an MCP (Model Context Protocol) server, exposing diorama generation as a tool that MCP-capable agents and editors can call directly. The tool takes the same inputs as the CLI — `seed`, `theme`, `size`, output GLB path, and optional preview path — and returns the JSON summary of what was generated, so an agent can generate a scene and immediately know where the model and preview landed. Start it with `dioramafit mcp` (stdio JSON-RPC); the tool is `diorama_generate`. The server negotiates the MCP protocol version (supported: `2024-11-05`, `2025-03-26`) and is strict about malformed input: invalid UTF-8, duplicate JSON keys, non-object messages, and messages over 1 MiB get a JSON-RPC error reply instead of ending the session.
 
 ## SKILL
 
