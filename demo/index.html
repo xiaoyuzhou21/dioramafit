@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>dioramafit · 种子微缩岛屿</title>
+<meta name="description" content="一颗种子，一座微缩岛屿。浏览器近似预览，正式产物由 CLI 生成 GLB 与 PNG。">
+<style>
+:root{
+  --bg:#07111f;--bg2:#0b1b30;--card:rgba(16,34,56,.72);--line:rgba(164,201,235,.18);
+  --ink:#eef6ff;--mut:#9db4cc;--dim:#6f8aa8;--acc:#ffd479;--acc2:#57d7c4;
+  --r:22px;--shadow:0 24px 70px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  background:
+    radial-gradient(900px 520px at 85% -10%,rgba(87,215,196,.16),transparent 60%),
+    radial-gradient(800px 600px at -10% 20%,rgba(255,212,121,.10),transparent 55%),
+    linear-gradient(180deg,var(--bg2),var(--bg) 55%,#050d18);
+  min-height:100vh}
+a{color:var(--acc2);text-decoration:none}
+.wrap{max-width:1060px;margin:0 auto;padding:28px 18px 56px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:6px 2px 26px}
+.logo{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.02em}
+.mark{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:21px;
+  background:linear-gradient(145deg,#173a5e,#0d243d);border:1px solid var(--line);box-shadow:var(--shadow)}
+.logo small{display:block;font-weight:500;color:var(--mut);font-size:12px;letter-spacing:.14em}
+.badge{font-size:12px;color:var(--acc);border:1px solid rgba(255,212,121,.35);background:rgba(255,212,121,.08);
+  padding:6px 12px;border-radius:999px;white-space:nowrap}
+.hero{text-align:center;padding:8px 0 26px}
+.hero .kicker{color:var(--acc2);letter-spacing:.34em;font-size:12px;font-weight:700}
+h1{font-family:"Songti SC","STSong","Noto Serif SC",serif;font-size:clamp(38px,8vw,68px);
+  line-height:1.12;margin:14px 0 12px;font-weight:900;letter-spacing:.01em}
+h1 em{font-style:normal;color:var(--acc)}
+.hero p{color:var(--mut);max-width:620px;margin:0 auto;font-size:clamp(15px,2.6vw,17px)}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow);
+  padding:14px;backdrop-filter:blur(14px)}
+.canvasbox{position:relative;border-radius:20px;overflow:hidden;background:#0a1a2e}
+canvas{display:block;width:100%;aspect-ratio:1/1;touch-action:manipulation}
+.seedtag{position:absolute;left:14px;top:14px;background:rgba(4,14,26,.62);border:1px solid var(--line);
+  color:#dcecfb;border-radius:999px;padding:5px 13px;font-size:13px;backdrop-filter:blur(8px)}
+.seedtag b{color:var(--acc);font-variant-numeric:tabular-nums}
+.seedhint{margin:12px 4px 0;padding:10px 14px;border-radius:12px;font-size:13px;color:#ffd9a8;background:rgba(245,169,75,.10);border:1px solid rgba(245,169,75,.45)}
+.notice{margin:14px 4px 2px;padding:12px 16px;border-radius:14px;font-size:13.5px;color:#ffe9b8;
+  background:rgba(255,212,121,.08);border:1px dashed rgba(255,212,121,.4)}
+.controls{display:grid;grid-template-columns:1fr auto;gap:12px;margin-top:16px}
+.field{display:flex;align-items:center;gap:10px;background:rgba(5,16,30,.65);border:1px solid var(--line);
+  border-radius:16px;padding:8px 8px 8px 16px;min-width:0}
+.field label{color:var(--mut);font-size:13px;white-space:nowrap;letter-spacing:.08em}
+.field input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--ink);
+  font:700 19px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.06em}
+.btn{appearance:none;border:1px solid var(--line);cursor:pointer;border-radius:16px;padding:12px 20px;
+  font:700 15px/1 inherit;color:var(--ink);background:rgba(23,50,80,.85);transition:transform .15s,background .15s,border-color .15s}
+.btn:hover{transform:translateY(-1px);border-color:rgba(164,201,235,.45)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn.primary{background:linear-gradient(145deg,#ffd479,#f5a94b);color:#3a2403;border-color:transparent;
+  box-shadow:0 10px 26px rgba(245,169,75,.28)}
+.btn:focus-visible,.pill:focus-visible,input:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.themes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.pill{appearance:none;cursor:pointer;text-align:left;border:1px solid var(--line);border-radius:16px;
+  padding:12px 14px;color:var(--ink);background:rgba(5,16,30,.5);font:inherit;transition:all .15s}
+.pill:hover{transform:translateY(-1px)}
+.pill .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px;vertical-align:-1px;
+  box-shadow:0 0 0 3px rgba(255,255,255,.08)}
+.pill b{font-size:15px}
+.pill span{display:block;color:var(--mut);font-size:12px;margin-top:3px;line-height:1.45}
+.pill[aria-pressed="true"]{border-color:rgba(255,212,121,.65);background:rgba(255,212,121,.10);
+  box-shadow:inset 0 0 0 1px rgba(255,212,121,.35)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.row .btn{flex:1;min-width:150px}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.stats span{font-size:12.5px;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:4px 12px;background:rgba(5,16,30,.45)}
+.stats b{color:var(--ink);font-variant-numeric:tabular-nums}
+section{margin-top:44px}
+h2{font-family:"Songti SC","STSong","Noto Serif SC",serif;font-size:clamp(24px,4.5vw,32px);margin:0 0 8px}
+.sub{color:var(--mut);margin:0 0 18px;max-width:680px}
+.code{background:#04101f;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
+.codebar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;
+  border-bottom:1px solid var(--line);color:var(--dim);font-size:12.5px;letter-spacing:.1em}
+.codebar .btn{padding:8px 16px;border-radius:11px;font-size:13.5px}
+pre{margin:0;padding:18px;overflow-x:auto;font:14.5px/1.75 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#c9e7ff}
+pre .c{color:#5f7f9e}pre .s{color:var(--acc)}pre .f{color:var(--acc2)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-2px);border-color:rgba(164,201,235,.42)}
+.card .ic{font-size:26px;line-height:1}
+.card h3{margin:12px 0 6px;font-size:17px}
+.card p{margin:0;color:var(--mut);font-size:14px}
+.card .go{display:inline-block;margin-top:12px;font-size:13.5px;font-weight:700}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;counter-reset:s}
+.step{background:rgba(5,16,30,.5);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.step::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:30px;height:30px;
+  border-radius:50%;background:rgba(87,215,196,.14);color:var(--acc2);font-weight:800;margin-bottom:12px}
+.step b{display:block;margin-bottom:5px}
+.step p{margin:0;color:var(--mut);font-size:14px}
+footer{margin-top:52px;padding-top:22px;border-top:1px solid var(--line);color:var(--dim);
+  font-size:13px;display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:space-between}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,16px);
+  background:#0e2a46;color:var(--ink);border:1px solid rgba(164,201,235,.4);border-radius:999px;
+  padding:10px 20px;font-size:14px;opacity:0;pointer-events:none;transition:all .25s;box-shadow:var(--shadow);z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:680px){
+  .wrap{padding:18px 13px 44px}
+  .badge{display:none}
+  .themes{grid-template-columns:repeat(2,1fr)}
+  .grid,.steps{grid-template-columns:1fr}
+  .controls{grid-template-columns:1fr}
+  .controls .btn{width:100%;padding:15px}
+  .stage{padding:10px;border-radius:22px}
+  pre{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><div class="mark" aria-hidden="true">🏝️</div>
+      <div>dioramafit<small>SEED DIORAMA · GLB + PNG</small></div></div>
+    <div class="badge">单文件 · 离线可用 · 零外部请求</div>
+  </header>
+
+  <div class="hero">
+    <div class="kicker">一 颗 种 子</div>
+    <h1>长出一座<br><em>微缩岛屿</em></h1>
+    <p>输入一颗数字种子，岛屿的地形、水岸、树木与亮着窗的小屋便确定地生长出来。换一颗种子，就是另一座岛。</p>
+  </div>
+
+  <main class="stage" id="play">
+    <div class="canvasbox">
+      <canvas id="cv" width="960" height="960" role="img" aria-label="等距微缩岛屿预览画布"></canvas>
+      <div class="seedtag">种子 <b id="seedTag">42</b> · <span id="themeTag">夜港</span></div>
+    </div>
+
+    <p class="notice">⚠️ 浏览器演示为JS近似预览，正式产物由CLI生成GLB+PNG，同种子CLI结果以CLI为准。本页的岛形、配色与布局只作灵感参考，不与 CLI 输出逐像素一致。</p>
+
+    <div class="controls">
+      <div class="field">
+        <label for="seed">数字种子 SEED</label>
+        <input id="seed" value="42" inputmode="numeric" autocomplete="off" spellcheck="false" aria-label="数字种子，0 到 18446744073709551615 的整数" aria-describedby="seedHint">
+      </div>
+      <button class="btn primary" id="random" type="button">🎲 随机一座岛</button>
+    </div>
+
+    <p class="seedhint" id="seedHint" role="alert" hidden>种子须为 0–18446744073709551615 的整数（纯数字），已回退为 42。</p>
+
+    <div class="themes" role="group" aria-label="主题切换" id="themes"></div>
+
+    <div class="row">
+      <button class="btn" id="copySeed" type="button">复制种子链接</button>
+      <button class="btn" id="savePng" type="button">保存预览图 PNG</button>
+      <button class="btn" id="prevSeed" type="button">← 上一颗</button>
+      <button class="btn" id="nextSeed" type="button">下一颗 →</button>
+    </div>
+
+    <div class="stats" id="stats" aria-live="polite"></div>
+  </main>
+
+  <section id="cli">
+    <h2>用 CLI 生成正式产物</h2>
+    <p class="sub">在页面里挑好种子与主题，复制命令到终端运行，即可得到可导入三维软件的 GLB 模型与一张 PNG 渲染图。命令随上方种子与主题实时更新；具体参数以 <code>dioramafit --help</code> 为准。</p>
+    <div class="code">
+      <div class="codebar"><span>终端 · TERMINAL</span>
+        <button class="btn" id="copyCmd" type="button">复制命令</button></div>
+      <pre id="cmd" aria-label="CLI 命令"></pre>
+    </div>
+  </section>
+
+  <section id="how">
+    <h2>它是怎么长出来的</h2>
+    <p class="sub">确定性生成：同样的种子，永远是同一座岛——适合收藏、分享与复现。</p>
+    <div class="steps">
+      <div class="step"><b>种子定形</b><p>种子喂给确定性随机数发生器，生成高度场：中心隆起、四周沉入水下，形成盒体岛屿的骨架。</p></div>
+      <div class="step"><b>水岸与植被</b><p>低于水位的格子成为海面，沙滩环绕岸线；高处按坡度与随机权重种下树木，避开房屋地块。</p></div>
+      <div class="step"><b>小屋亮窗</b><p>平坦的近岸地块落下小屋，屋顶配色与亮窗位置由种子决定，夜里像一座小港。</p></div>
+    </div>
+  </section>
+
+  <section id="combo">
+    <h2>组合互链 · 一起用</h2>
+    <p class="sub">dioramafit 的产物可以顺着这条链继续加工——从预览、模型到分享图，一气呵成。</p>
+    <div class="grid">
+      <article class="card"><div class="ic">🌱</div><h3>本页 · 挑种子</h3>
+        <p>先在这里快速翻种子、换主题，挑中喜欢的岛，再把种子交给 CLI。</p>
+        <a class="go" href="#play">回到演示 ↑</a></article>
+      <article class="card"><div class="ic">🧊</div><h3>GLB · 进三维世界</h3>
+        <p>CLI 生成的 GLB 可导入 Blender、Unity、网页三维查看器，摆进你的场景或游戏关卡。</p>
+        <a class="go" href="#cli">看生成命令 →</a></article>
+      <article class="card"><div class="ic">🖼️</div><h3>PNG · 分享与收藏</h3>
+        <p>同种子附带一张 PNG 渲染图，适合做壁纸、图鉴卡片，或和朋友交换种子。</p>
+        <a class="go" href="#how">了解生成原理 →</a></article>
+    </div>
+  </section>
+
+  <footer>
+    <span>dioramafit · 种子微缩岛屿 GLB+PNG</span>
+    <span>仓库：github.com/xiaoyuzhou21/dioramafit</span>
+    <span>本页为离线单文件演示，不加载任何外部资源</span>
+  </footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ---------- 确定性随机：字符串种子 -> 哈希 -> mulberry32 ---------- */
+function hashSeed(str){
+  let h=2166136261>>>0;
+  for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}
+  return h>>>0;
+}
+function rngFrom(seedStr){
+  let a=hashSeed(String(seedStr))||1;
+  return function(){
+    a|=0;a=a+0x6D2B79F5|0;
+    let t=Math.imul(a^a>>>15,1|a);
+    t=t+Math.imul(t^t>>>7,61|t)^t;
+    return((t^t>>>14)>>>0)/4294967296;
+  };
+}
+
+/* ---------- 四主题 ---------- */
+const THEMES={
+  "harbor-night":{name:"夜港",desc:"harbor-night · 深蓝海面 · 暖黄亮窗",dot:"#ffd479",
+    sky:["#0b1026","#12224a","#1b3a5e"],stars:.9,moon:true,
+    water:"#14365e",waterHi:"#2b6a9e",sand:"#c2a878",grass:["#2e6b4f","#357a58","#26593f"],
+    rock:"#6b7280",dirt:"#5a4632",trunk:"#4a3220",leaf:["#1f5c46","#2a7a58","#1a4f3c"],
+    wall:["#e8dcc3","#d9b48f","#b8c4ce"],roof:["#8a3b34","#374f6b","#6b4a2f"],
+    win:"#ffd76a",winOff:"#233a52",glow:"rgba(255,215,106,.55)"},
+  "forest-day":{name:"白日森林",desc:"forest-day · 晴空绿岛 · 大树花草",dot:"#57b25e",
+    sky:["#bfe3f2","#d8f0e2","#a8dcb8"],stars:0,moon:false,
+    water:"#3a9ad9",waterHi:"#63b8e8",sand:"#ecd9a0",grass:["#5cb85c","#6cc46a","#4aa84e"],
+    rock:"#9aa0a6",dirt:"#8a6a48",trunk:"#7a5230",leaf:["#2e8b47","#57b25e","#e86a92"],
+    wall:["#f6ead2","#f0d9b5","#e3cfa8"],roof:["#c65a3a","#a8482e","#7a8b4a"],
+    win:"#ffe9a8",winOff:"#6a7a72",glow:"rgba(255,233,168,.4)"},
+  "desert":{name:"沙漠",desc:"desert · 土坯绿洲 · 仙人掌与水井",dot:"#f5a94b",
+    sky:["#f7d9a8","#fbe3b8","#f2c078"],stars:0,moon:false,
+    water:"#2fb3a6",waterHi:"#5cc9bc",sand:"#e8c078",grass:["#dfb96e","#e8c57e","#d2a95c"],
+    rock:"#b07a4f",dirt:"#b07a4f",trunk:"#3d9970",leaf:["#3d9970","#57b25e","#2e7d5b"],
+    wall:["#e6c39a","#dcb183","#f0d3ab"],roof:["#a9713f","#96622f","#b9834a"],
+    win:"#5a3a22",winOff:"#5a3a22",glow:"rgba(255,233,168,.25)"},
+  "snow":{name:"雪原",desc:"snow · 雪覆松林 · 冰封岸线",dot:"#cfe6ff",
+    sky:["#dfeaf5","#eef4fb","#c8dcee"],stars:.35,moon:false,
+    water:"#9fd0e8",waterHi:"#c2e2f2",sand:"#eef4f8",grass:["#f4f8fb","#e8f0f8","#e2ecf4"],
+    rock:"#8a97a5",dirt:"#7a8a99",trunk:"#5d4630",leaf:["#2c5f4a","#3a7a5c","#eef4fb"],
+    wall:["#c98a5a","#b87a4e","#dba06e"],roof:["#7a3b2e","#5d4a6b","#8a4a34"],
+    win:"#ffd76a",winOff:"#5a6a7e",glow:"rgba(255,215,106,.45)"}
+};
+const THEME_KEYS=Object.keys(THEMES);
+let themeKey="harbor-night", seedStr="42", seedInvalid=false;
+
+/* 种子校验：仅纯数字且 <= u64 上限；非法回退 42（与 CLI --seed 一致） */
+const MAX_SEED=18446744073709551615n;
+function validateSeed(raw){
+  const t=String(raw).trim();
+  if(!/^\d+$/.test(t)) return null;
+  let v; try{v=BigInt(t)}catch(e){return null}
+  if(v>MAX_SEED) return null;
+  return v.toString(); /* 规范化：去掉前导零 */
+}
+
+/* 从链接哈希恢复 #seed=..&theme=.. */
+(function(){
+  const m=location.hash.match(/seed=([^&]+)/), t=location.hash.match(/theme=([^&]+)/);
+  if(m){
+    let raw=""; try{raw=decodeURIComponent(m[1])}catch(e){raw=""}
+    const v=validateSeed(raw);
+    if(v!==null) seedStr=v; else {seedStr="42"; seedInvalid=true}
+  }
+  if(t){
+    let raw=""; try{raw=decodeURIComponent(t[1])}catch(e){raw=""}
+    if(THEMES[raw]) themeKey=raw;
+  }
+})();
+
+/* ---------- 岛屿生成（确定性） ---------- */
+const N=11; /* 网格边长 */
+function generate(seed){
+  const rnd=rngFrom(seed);
+  /* 值噪声：粗网格随机 + 双线性插值 */
+  const G=5, coarse=[];
+  for(let i=0;i<G*G;i++) coarse.push(rnd());
+  const noise=(x,y)=>{
+    const gx=x/(N-1)*(G-1), gy=y/(N-1)*(G-1);
+    const x0=Math.floor(gx), y0=Math.floor(gy);
+    const x1=Math.min(x0+1,G-1), y1=Math.min(y0+1,G-1);
+    const fx=gx-x0, fy=gy-y0, sx=fx*fx*(3-2*fx), sy=fy*fy*(3-2*fy);
+    const a=coarse[y0*G+x0],b=coarse[y0*G+x1],c=coarse[y1*G+x0],d=coarse[y1*G+x1];
+    return a+(b-a)*sx+(c-a)*sy+(a-b-c+d)*sx*sy;
+  };
+  const peak=2.6+rnd()*1.6, cx=(N-1)/2+(rnd()-.5)*2, cy=(N-1)/2+(rnd()-.5)*2;
+  const cells=[];
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    const dx=(x-cx)/(N/2), dy=(y-cy)/(N/2);
+    const fall=Math.max(0,1-(dx*dx+dy*dy));
+    let h=Math.pow(fall,1.35)*peak + noise(x,y)*1.5*fall - .55;
+    h=Math.round(h*2)/2; /* 台阶化，盒体感 */
+    cells.push({x,y,h,water:h<=0,sand:h>0&&h<=.5,decor:null,shade:rnd()});
+  }
+  const at=(x,y)=>cells[y*N+x];
+  /* 小屋：平坦近岸陆地，彼此留距 */
+  const houses=[];
+  const cand=cells.filter(c=>!c.water&&!c.sand&&c.h<=2.5)
+    .sort(()=>rnd()-.5);
+  for(const c of cand){
+    if(houses.length>=5)break;
+    if(houses.some(o=>Math.abs(o.x-c.x)+Math.abs(o.y-c.y)<3))continue;
+    if(rnd()<.35)continue;
+    c.decor={type:"house",wall:Math.floor(rnd()*3),roof:Math.floor(rnd()*3),
+      lit:[rnd()<.85,rnd()<.7,rnd()<.6],tall:rnd()<.3};
+    houses.push(c);
+  }
+  if(!houses.length&&cand.length){
+    const c=cand[0];
+    c.decor={type:"house",wall:0,roof:0,lit:[true,true,false],tall:false};houses.push(c);
+  }
+  /* 灯塔：最高点偶尔出现 */
+  const top=cells.filter(c=>!c.water&&!c.decor).sort((a,b)=>b.h-a.h)[0];
+  if(top&&top.h>=2.5&&rnd()<.55) top.decor={type:"lighthouse"};
+  /* 树木 */
+  let trees=0;
+  for(const c of cells){
+    if(c.water||c.sand||c.decor)continue;
+    const p=.16+c.h*.09;
+    if(rnd()<p){c.decor={type:"tree",s:.75+rnd()*.6,leaf:Math.floor(rnd()*3)};trees++}
+  }
+  /* 礁石 */
+  for(const c of cells){
+    if(c.water&&rnd()<.05)c.decor={type:"rock",s:.5+rnd()*.7};
+  }
+  return {cells,stats:{
+    land:cells.filter(c=>!c.water).length,
+    houses:houses.length,trees,
+    peak:Math.max(...cells.map(c=>c.h)).toFixed(1)}};
+}
+
+/* ---------- 等距绘制 ---------- */
+const cv=document.getElementById("cv"), ctx=cv.getContext("2d");
+let island=generate(seedStr), t0=performance.now();
+const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function shade(hex,f){ /* 颜色明暗 */
+  const n=parseInt(hex.slice(1),16);
+  const r=Math.min(255,Math.max(0,Math.round((n>>16&255)*f)));
+  const g=Math.min(255,Math.max(0,Math.round((n>>8&255)*f)));
+  const b=Math.min(255,Math.max(0,Math.round((n&255)*f)));
+  return "rgb("+r+","+g+","+b+")";
+}
+function poly(pts,fill){
+  ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);
+  for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);
+  ctx.closePath();ctx.fillStyle=fill;ctx.fill();
+}
+
+function draw(now){
+  const T=THEMES[themeKey], W=cv.width, H=cv.height;
+  const time=reduced?0:(now-t0)/1000;
+  /* 天空 */
+  const sky=ctx.createLinearGradient(0,0,0,H);
+  sky.addColorStop(0,T.sky[0]);sky.addColorStop(.55,T.sky[1]);sky.addColorStop(1,T.sky[2]);
+  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+  /* 星星（确定性位置） */
+  if(T.stars>0){
+    const sr=rngFrom("stars");
+    for(let i=0;i<110;i++){
+      const x=sr()*W,y=sr()*H*.55,r=sr()*1.7+.5,tw=.45+.55*Math.abs(Math.sin(time*1.4+i));
+      ctx.globalAlpha=T.stars*tw;ctx.fillStyle="#ffffff";
+      ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
+    }
+    ctx.globalAlpha=1;
+  }
+  /* 月亮 / 太阳 */
+  const mx=W*.8,my=H*.15,mr=W*.045;
+  const glow=ctx.createRadialGradient(mx,my,mr*.4,mx,my,mr*3.4);
+  glow.addColorStop(0,T.moon?"rgba(255,240,200,.5)":"rgba(255,255,255,.65)");
+  glow.addColorStop(1,"rgba(255,255,255,0)");
+  ctx.fillStyle=glow;ctx.beginPath();ctx.arc(mx,my,mr*3.4,0,7);ctx.fill();
+  ctx.fillStyle=T.moon?"#fdf3d0":"#fff8e8";
+  ctx.beginPath();ctx.arc(mx,my,mr,0,7);ctx.fill();
+  if(T.moon){ctx.fillStyle=T.sky[0];ctx.globalAlpha=.85;
+    ctx.beginPath();ctx.arc(mx+mr*.45,my-mr*.25,mr*.82,0,7);ctx.fill();ctx.globalAlpha=1}
+
+  /* 等距参数 */
+  const tw=W*.088, th=tw/2, hz=tw*.42;      /* 瓦片宽/高、高度单位 */
+  const ox=W/2, oy=H*.235;
+  const iso=(x,y,z)=>[ox+(x-y)*tw/2, oy+(x+y)*th/2-z*hz];
+  const bob=reduced?0:Math.sin(time*.8)*3;  /* 岛屿轻浮 */
+  ctx.save();ctx.translate(0,bob);
+
+  /* 岛下阴影 */
+  ctx.fillStyle="rgba(0,0,0,.22)";
+  ctx.beginPath();ctx.ellipse(ox,oy+N*th*.92,tw*N*.52,th*N*.52,0,0,7);ctx.fill();
+
+  /* 按 x+y 排序绘制盒体 */
+  const sorted=[...island.cells].sort((a,b)=>(a.x+a.y)-(b.x+b.y)||a.x-b.x);
+  for(const c of sorted){
+    const topZ=c.water?0:c.h;
+    const depth=c.water?.55:Math.max(.55,c.h+1.15); /* 盒体向下延伸，露出土层 */
+    const baseZ=topZ-depth;
+    const p=(x,y,z)=>iso(x,y,z);
+    const A=p(c.x,c.y,topZ),B=p(c.x+1,c.y,topZ),C=p(c.x+1,c.y+1,topZ),D=p(c.x,c.y+1,topZ);
+    const Bb=p(c.x+1,c.y,baseZ),Cb=p(c.x+1,c.y+1,baseZ),Db=p(c.x,c.y+1,baseZ);
+    let topCol,sideCol;
+    if(c.water){topCol=T.water;sideCol=T.water}
+    else if(c.sand){topCol=T.sand;sideCol=T.dirt}
+    else if(c.h>=3){topCol=T.rock;sideCol=T.rock}
+    else{topCol=T.grass[Math.floor(c.shade*3)%3];sideCol=T.dirt}
+    const v=.94+c.shade*.12;
+    poly([D,C,Cb,Db],shade(sideCol,.78*v)); /* 左面 */
+    poly([B,C,Cb,Bb],shade(sideCol,.6*v));  /* 右面 */
+    /* 土层条纹 */
+    if(!c.water&&depth>1.2){
+      const m1=p(c.x,c.y+1,topZ-.55),m2=p(c.x+1,c.y+1,topZ-.55),m3=p(c.x+1,c.y,topZ-.55);
+      ctx.strokeStyle="rgba(0,0,0,.16)";ctx.lineWidth=2;
+      ctx.beginPath();ctx.moveTo(m1[0],m1[1]);ctx.lineTo(m2[0],m2[1]);ctx.lineTo(m3[0],m3[1]);ctx.stroke();
+    }
+    poly([A,B,C,D],shade(topCol,v));
+    /* 水面波光 */
+    if(c.water){
+      const ph=Math.sin(time*2+(c.x*1.7+c.y*2.3))*.5+.5;
+      ctx.globalAlpha=.14+ph*.3;ctx.fillStyle=T.waterHi;
+      const cxp=(A[0]+C[0])/2,cyp=(A[1]+C[1])/2;
+      ctx.beginPath();ctx.ellipse(cxp,cyp,tw*.2,tw*.07,0,0,7);ctx.fill();
+      ctx.globalAlpha=1;
+    }
+    /* 装饰 */
+    if(c.decor) drawDecor(c,T,iso,tw,hz,time);
+  }
+  ctx.restore();
+  if(!reduced) requestAnimationFrame(draw);
+}
+
+function drawDecor(c,T,iso,tw,hz,time){
+  const [cx,cy]=iso(c.x+.5,c.y+.5,c.water?0:c.h);
+  const d=c.decor;
+  if(d.type==="tree"){
+    const s=d.s, trunkH=tw*.34*s;
+    ctx.strokeStyle=T.trunk;ctx.lineWidth=Math.max(3,tw*.09*s);ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx,cy-trunkH);ctx.stroke();
+    const cols=[T.leaf[d.leaf],shade(T.leaf[d.leaf],1.18),shade(T.leaf[d.leaf],.85)];
+    const blobs=[[0,-trunkH-tw*.3*s,tw*.34*s],[-tw*.2*s,-trunkH-tw*.12*s,tw*.24*s],
+                 [tw*.2*s,-trunkH-tw*.14*s,tw*.25*s],[0,-trunkH-tw*.52*s,tw*.22*s]];
+    blobs.forEach((b,i)=>{ctx.fillStyle=cols[i%3];
+      ctx.beginPath();ctx.arc(cx+b[0],cy+b[1],b[2],0,7);ctx.fill()});
+  }
+  else if(d.type==="rock"){
+    ctx.fillStyle=shade(T.rock,.95);
+    ctx.beginPath();ctx.ellipse(cx,cy-tw*.06,tw*.26*d.s,tw*.16*d.s,-.3,0,7);ctx.fill();
+    ctx.fillStyle=shade(T.rock,1.2);
+    ctx.beginPath();ctx.ellipse(cx-tw*.07,cy-tw*.13,tw*.14*d.s,tw*.09*d.s,-.3,0,7);ctx.fill();
+  }
+  else if(d.type==="lighthouse"){
+    const w=tw*.3,h=tw*1.5;
+    poly([[cx-w,cy],[cx+w,cy],[cx+w*.62,cy-h],[cx-w*.62,cy-h]],"#f4efe4");
+    poly([[cx-w*.86,cy-h*.36],[cx+w*.86,cy-h*.36],[cx+w*.76,cy-h*.58],[cx-w*.76,cy-h*.58]],"#c4533a");
+    poly([[cx-w*.7,cy-h*.78],[cx+w*.7,cy-h*.78],[cx+w*.62,cy-h],[cx-w*.62,cy-h]],"#c4533a");
+    const flick=.75+.25*Math.sin(time*2.4);
+    const g=ctx.createRadialGradient(cx,cy-h-tw*.16,2,cx,cy-h-tw*.16,tw*.85);
+    g.addColorStop(0,"rgba(255,224,150,"+(.85*flick)+")");g.addColorStop(1,"rgba(255,224,150,0)");
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy-h-tw*.16,tw*.85,0,7);ctx.fill();
+    ctx.fillStyle="#ffe9a8";ctx.fillRect(cx-tw*.14,cy-h-tw*.3,tw*.28,tw*.28);
+    poly([[cx-tw*.24,cy-h-tw*.3],[cx+tw*.24,cy-h-tw*.3],[cx,cy-h-tw*.58]],"#33475e");
+  }
+  else if(d.type==="house"){
+    const w=tw*.62, wallH=tw*(d.tall?.78:.55), roofH=tw*.42;
+    const wall=T.wall[d.wall], roof=T.roof[d.roof];
+    /* 墙体：左右两面 */
+    poly([[cx-w,cy-tw*.14],[cx,cy+tw*.14],[cx,cy+tw*.14-wallH],[cx-w,cy-tw*.14-wallH]],shade(wall,.92));
+    poly([[cx,cy+tw*.14],[cx+w,cy-tw*.14],[cx+w,cy-tw*.14-wallH],[cx,cy+tw*.14-wallH]],shade(wall,.74));
+    /* 屋顶：四坡 */
+    const ry=cy-wallH;
+    poly([[cx-w*1.14,ry-tw*.14],[cx,ry+tw*.16],[cx,ry+tw*.16-roofH]],shade(roof,1.05));
+    poly([[cx,ry+tw*.16],[cx+w*1.14,ry-tw*.14],[cx,ry+tw*.16-roofH]],shade(roof,.8));
+    poly([[cx+w*1.14,ry-tw*.14],[cx,ry-tw*.44],[cx,ry+tw*.16-roofH]],shade(roof,.92));
+    poly([[cx,ry-tw*.44],[cx-w*1.14,ry-tw*.14],[cx,ry+tw*.16-roofH]],shade(roof,1.16));
+    /* 门 */
+    poly([[cx-tw*.02,cy+tw*.12],[cx+tw*.16,cy+tw*.03],[cx+tw*.16,cy+tw*.03-tw*.34],[cx-tw*.02,cy+tw*.12-tw*.34]],shade(T.trunk,.9));
+    /* 亮窗：带光晕 */
+    const wins=[[-w*.52,cy-tw*.02-wallH*.55],[w*.42,cy-tw*.06-wallH*.6],[-w*.5,cy-tw*.02-wallH*.18]];
+    wins.forEach((wn,i)=>{
+      const wx=cx+wn[0],wy=wn[1],s=tw*.11,lit=d.lit[i];
+      if(lit){
+        const g=ctx.createRadialGradient(wx,wy,1,wx,wy,s*3.2);
+        g.addColorStop(0,T.glow);g.addColorStop(1,"rgba(255,212,121,0)");
+        ctx.fillStyle=g;ctx.beginPath();ctx.arc(wx,wy,s*3.2,0,7);ctx.fill();
+      }
+      ctx.fillStyle=lit?T.win:T.winOff;
+      ctx.fillRect(wx-s/2,wy-s/2,s,s*1.15);
+      ctx.strokeStyle="rgba(0,0,0,.25)";ctx.lineWidth=1;
+      ctx.strokeRect(wx-s/2,wy-s/2,s,s*1.15);
+    });
+  }
+}
+
+/* ---------- 界面联动 ---------- */
+const $=id=>document.getElementById(id);
+const seedInput=$("seed"); seedInput.value=seedStr;
+
+const themesBox=$("themes");
+THEME_KEYS.forEach(k=>{
+  const t=THEMES[k], b=document.createElement("button");
+  b.type="button";b.className="pill";b.dataset.k=k;
+  b.setAttribute("aria-pressed",k===themeKey?"true":"false");
+  const dot=document.createElement("span");dot.className="dot";dot.style.background=t.dot;
+  const name=document.createElement("b");name.textContent=t.name;
+  const desc=document.createElement("span");desc.textContent=t.desc;
+  b.append(dot,name,desc);
+  b.onclick=()=>{themeKey=k;sync()};
+  themesBox.appendChild(b);
+});
+
+function cmdText(){
+  /* seedStr 恒为校验后种子；themeKey 即 CLI 主题名，直接使用 */
+  return "dioramafit --seed "+seedStr+" --theme "+themeKey+
+         " -o island-"+seedStr+".glb --preview island-"+seedStr+".png";
+}
+function sync(){
+  island=generate(seedStr);
+  $("seedTag").textContent=seedStr;
+  $("themeTag").textContent=THEMES[themeKey].name;
+  document.querySelectorAll(".pill").forEach(p=>
+    p.setAttribute("aria-pressed",p.dataset.k===themeKey?"true":"false"));
+  const s=island.stats, statsBox=$("stats");
+  statsBox.textContent="";
+  [["陆地 ",s.land," 格"],["小屋 ",s.houses," 栋"],["树木 ",s.trees," 棵"],
+   ["最高点 ",s.peak,""],["主题 ",THEMES[themeKey].name,""]].forEach(parts=>{
+    const span=document.createElement("span"), b=document.createElement("b");
+    b.textContent=parts[1];
+    span.append(document.createTextNode(parts[0]),b,document.createTextNode(parts[2]));
+    statsBox.appendChild(span);
+  });
+  /* 命令区只用 textContent 拼装，种子/主题永不作为 HTML 注入 */
+  const cmdBox=$("cmd"); cmdBox.textContent="";
+  const comment=document.createElement("span"); comment.className="c";
+  comment.textContent="# 生成 GLB 模型 + PNG 渲染图（参数以 dioramafit --help 为准）";
+  cmdBox.append(comment,document.createTextNode("\n"));
+  cmdText().split(/(--[\w-]+|island-[^\s]+)/g).forEach(tok=>{
+    if(!tok) return;
+    if(tok.startsWith("--")||tok.startsWith("island-")){
+      const span=document.createElement("span");
+      span.className=tok.startsWith("--")?"f":"s"; span.textContent=tok;
+      cmdBox.appendChild(span);
+    }else cmdBox.appendChild(document.createTextNode(tok));
+  });
+  $("seedHint").hidden=!seedInvalid;
+  history.replaceState(null,"","#seed="+encodeURIComponent(seedStr)+"&theme="+themeKey);
+  if(reduced) draw(performance.now());
+}
+let toastTimer;
+function toast(msg){
+  const el=$("toast");el.textContent=msg;el.classList.add("on");
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("on"),2200);
+}
+async function copyText(text,msg){
+  try{await navigator.clipboard.writeText(text);toast(msg)}
+  catch(e){
+    const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);
+    ta.select();try{document.execCommand("copy");toast(msg)}catch(_){toast("复制失败，请长按手动复制")}
+    ta.remove();
+  }
+}
+seedInput.addEventListener("input",()=>{
+  const v=validateSeed(seedInput.value);
+  if(v!==null){seedStr=v;seedInvalid=false}
+  else{seedStr="42";seedInvalid=true} /* 非法回退 42 并提示；输入框保留原文供继续编辑 */
+  sync();
+});
+seedInput.addEventListener("change",()=>{
+  seedInput.value=seedStr; /* 失焦/确认时规范化为校验后种子 */
+});
+$("random").onclick=()=>{
+  seedStr=String(Math.floor(Math.random()*900000)+1000);seedInvalid=false;
+  seedInput.value=seedStr;sync();toast("新岛屿 · 种子 "+seedStr);
+};
+const stepSeed=d=>{
+  let n=BigInt(seedStr)+BigInt(d);
+  if(n<0n)n=0n;                 /* 上一颗钳制 >= 0 */
+  if(n>MAX_SEED)n=MAX_SEED;
+  seedStr=n.toString();seedInvalid=false;seedInput.value=seedStr;sync();
+};
+$("prevSeed").onclick=()=>stepSeed(-1);
+$("nextSeed").onclick=()=>stepSeed(1);
+$("copyCmd").onclick=()=>copyText(cmdText(),"命令已复制，去终端粘贴运行吧");
+$("copySeed").onclick=()=>copyText(location.href.split("#")[0]+
+  "#seed="+encodeURIComponent(seedStr)+"&theme="+themeKey,"种子链接已复制");
+$("savePng").onclick=()=>{
+  draw(performance.now());
+  const a=document.createElement("a");
+  a.download="dioramafit-preview-"+seedStr+"-"+themeKey+".png";
+  a.href=cv.toDataURL("image/png");a.click();
+  toast("预览图已保存（正式 PNG 请用 CLI 生成）");
+};
+cv.addEventListener("click",()=>{ /* 点画布换一座，方便手机把玩 */
+  seedStr=String(Math.floor(Math.random()*900000)+1000);seedInvalid=false;
+  seedInput.value=seedStr;sync();
+});
+
+sync();
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>

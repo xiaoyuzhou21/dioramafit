@@ -1,0 +1,364 @@
+//! MCP (Model Context Protocol) server over stdio: newline-delimited
+//! JSON-RPC 2.0, hand-written on top of [`crate::json`].
+//!
+//! One tool, `diorama_generate`. It only ever writes to paths the caller
+//! explicitly passes (`out`, and `preview` when given) — no defaults are
+//! invented for output locations. Notifications (messages without an
+//! `id`) are never answered, per JSON-RPC.
+
+use std::io::{BufRead, Write};
+use std::path::PathBuf;
+
+use crate::app::{run, Request};
+use crate::json::{parse, Value};
+use crate::obj;
+use crate::scene::{theme_names, DEFAULT_SEED, DEFAULT_SIZE, DEFAULT_THEME, MAX_SIZE, MIN_SIZE};
+
+const DEFAULT_PROTOCOL: &str = "2024-11-05";
+
+fn tool_definition() -> Value {
+    obj! {
+        "name" => Value::str("diorama_generate"),
+        "description" => Value::str(
+            "Generate a seeded miniature island diorama: writes a GLB model \
+             (and an isometric PNG preview when `preview` is given) to the \
+             exact paths provided. Same seed/theme/size always produces \
+             byte-identical files. Returns a JSON manifest with seed, \
+             theme, size, box/triangle/colour counts, byte sizes, and the \
+             files written.",
+        ),
+        "inputSchema" => obj! {
+            "type" => Value::str("object"),
+            "properties" => obj! {
+                "seed" => obj! {
+                    "type" => Value::str("integer"),
+                    "minimum" => Value::u64(0),
+                    "description" => Value::str("Deterministic seed (default 42)."),
+                },
+                "theme" => obj! {
+                    "type" => Value::str("string"),
+                    "enum" => Value::Arr(theme_names().iter().map(|n| Value::str(*n)).collect()),
+                    "description" => Value::str("Visual theme (default harbor-night)."),
+                },
+                "size" => obj! {
+                    "type" => Value::str("integer"),
+                    "minimum" => Value::u64(u64::from(MIN_SIZE)),
+                    "maximum" => Value::u64(u64::from(MAX_SIZE)),
+                    "description" => Value::str("Island grid size (default 11)."),
+                },
+                "out" => obj! {
+                    "type" => Value::str("string"),
+                    "description" => Value::str("Path to write the GLB model to (required). Parent directory must exist."),
+                },
+                "preview" => obj! {
+                    "type" => Value::str("string"),
+                    "description" => Value::str("Optional path to write a 1024x768 isometric PNG preview to."),
+                },
+            },
+            "required" => Value::Arr(vec![Value::str("out")]),
+            "additionalProperties" => Value::Bool(false),
+        },
+    }
+}
+
+fn result_response(id: Value, result: Value) -> Value {
+    obj! {
+        "jsonrpc" => Value::str("2.0"),
+        "id" => id,
+        "result" => result,
+    }
+}
+
+fn error_response(id: Value, code: i64, message: impl Into<String>) -> Value {
+    obj! {
+        "jsonrpc" => Value::str("2.0"),
+        "id" => id,
+        "error" => obj! {
+            "code" => Value::i64(code),
+            "message" => Value::str(message.into()),
+        },
+    }
+}
+
+fn tool_error(id: Value, message: String) -> Value {
+    result_response(
+        id,
+        obj! {
+            "content" => Value::Arr(vec![obj! {
+                "type" => Value::str("text"),
+                "text" => Value::str(message),
+            }]),
+            "isError" => Value::Bool(true),
+        },
+    )
+}
+
+/// Validate tool arguments strictly and run the generation.
+/// Errors are returned as text for an `isError` tool result.
+fn call_generate(args: &Value) -> Result<Value, String> {
+    let pairs = match args {
+        Value::Obj(pairs) => pairs,
+        _ => return Err("arguments must be an object".to_string()),
+    };
+    for (key, _) in pairs {
+        if !matches!(key.as_str(), "seed" | "theme" | "size" | "out" | "preview") {
+            return Err(format!("unknown argument: {key}"));
+        }
+    }
+
+    let seed = match args.get("seed") {
+        None => DEFAULT_SEED,
+        Some(v) => v
+            .as_u64()
+            .ok_or_else(|| "seed must be a non-negative integer".to_string())?,
+    };
+    let theme = match args.get("theme") {
+        None => DEFAULT_THEME.to_string(),
+        Some(v) => v
+            .as_str()
+            .ok_or_else(|| "theme must be a string".to_string())?
+            .to_string(),
+    };
+    let size = match args.get("size") {
+        None => DEFAULT_SIZE,
+        Some(v) => {
+            let n = v
+                .as_u64()
+                .ok_or_else(|| "size must be a non-negative integer".to_string())?;
+            u32::try_from(n).map_err(|_| "size is too large".to_string())?
+        }
+    };
+    let out = match args.get("out") {
+        None => return Err("out is required: the GLB path to write".to_string()),
+        Some(v) => v
+            .as_str()
+            .filter(|s| !s.is_empty())
+            .ok_or_else(|| "out must be a non-empty string path".to_string())?
+            .to_string(),
+    };
+    let preview = match args.get("preview") {
+        None | Some(Value::Null) => None,
+        Some(v) => Some(
+            v.as_str()
+                .filter(|s| !s.is_empty())
+                .ok_or_else(|| "preview must be a non-empty string path".to_string())?
+                .to_string(),
+        ),
+    };
+
+    let request = Request {
+        seed,
+        theme,
+        size,
+        out: PathBuf::from(out),
+        preview: preview.map(PathBuf::from),
+        manifest: None,
+    };
+    let outcome = run(&request).map_err(|e| e.to_string())?;
+    Ok(outcome.manifest)
+}
+
+/// Handle one JSON-RPC message. Returns `None` for notifications, which
+/// must not be answered.
+fn handle(message: &Value) -> Option<Value> {
+    let id = message.get("id").cloned();
+    let method = message.get("method").and_then(Value::as_str);
+
+    let Some(id) = id else {
+        return None; // notification: never reply
+    };
+    let Some(method) = method else {
+        return Some(error_response(
+            id,
+            -32600,
+            "invalid request: missing method",
+        ));
+    };
+
+    match method {
+        "initialize" => {
+            let protocol = message
+                .get("params")
+                .and_then(|p| p.get("protocolVersion"))
+                .and_then(Value::as_str)
+                .unwrap_or(DEFAULT_PROTOCOL)
+                .to_string();
+            Some(result_response(
+                id,
+                obj! {
+                    "protocolVersion" => Value::str(protocol),
+                    "capabilities" => obj! {
+                        "tools" => obj! { "listChanged" => Value::Bool(false) },
+                    },
+                    "serverInfo" => obj! {
+                        "name" => Value::str("dioramafit"),
+                        "version" => Value::str(env!("CARGO_PKG_VERSION")),
+                    },
+                },
+            ))
+        }
+        "ping" => Some(result_response(id, obj! {})),
+        "tools/list" => Some(result_response(
+            id,
+            obj! { "tools" => Value::Arr(vec![tool_definition()]) },
+        )),
+        "tools/call" => {
+            let params = message.get("params").cloned().unwrap_or(Value::Null);
+            let name = params.get("name").and_then(Value::as_str);
+            match name {
+                Some("diorama_generate") => {
+                    let args = params.get("arguments").cloned().unwrap_or(obj! {});
+                    match call_generate(&args) {
+                        Ok(manifest) => Some(result_response(
+                            id,
+                            obj! {
+                                "content" => Value::Arr(vec![obj! {
+                                    "type" => Value::str("text"),
+                                    "text" => Value::str(manifest.to_json()),
+                                }]),
+                                "structuredContent" => manifest,
+                                "isError" => Value::Bool(false),
+                            },
+                        )),
+                        Err(message) => Some(tool_error(id, message)),
+                    }
+                }
+                Some(other) => Some(error_response(id, -32602, format!("unknown tool: {other}"))),
+                None => Some(error_response(id, -32602, "missing tool name")),
+            }
+        }
+        _ => Some(error_response(
+            id,
+            -32601,
+            format!("method not found: {method}"),
+        )),
+    }
+}
+
+/// Serve MCP on stdin/stdout until EOF. Diagnostics, if any, go to
+/// stderr; stdout carries only JSON-RPC messages.
+pub fn serve_stdio() -> std::io::Result<()> {
+    let stdin = std::io::stdin();
+    let stdout = std::io::stdout();
+    let mut reader = stdin.lock();
+    let mut writer = stdout.lock();
+    let mut line = String::new();
+    loop {
+        line.clear();
+        if reader.read_line(&mut line)? == 0 {
+            break; // EOF
+        }
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        let response = match parse(trimmed) {
+            Ok(message) => handle(&message),
+            Err(e) => Some(error_response(
+                Value::Null,
+                -32700,
+                format!("parse error: {e}"),
+            )),
+        };
+        if let Some(response) = response {
+            writer.write_all(response.to_json().as_bytes())?;
+            writer.write_all(b"\n")?;
+            writer.flush()?;
+        }
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn rpc(text: &str) -> Option<Value> {
+        handle(&parse(text).unwrap())
+    }
+
+    #[test]
+    fn initialize_and_tools_list() {
+        let init = rpc(
+            r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"test","version":"0"}}}"#,
+        )
+        .unwrap();
+        let result = init.get("result").unwrap();
+        assert_eq!(
+            result.get("protocolVersion").unwrap().as_str(),
+            Some("2025-03-26")
+        );
+        assert_eq!(
+            result
+                .get("serverInfo")
+                .unwrap()
+                .get("name")
+                .unwrap()
+                .as_str(),
+            Some("dioramafit")
+        );
+
+        let list = rpc(r#"{"jsonrpc":"2.0","id":2,"method":"tools/list"}"#).unwrap();
+        let tools = match list.get("result").unwrap().get("tools").unwrap() {
+            Value::Arr(items) => items.clone(),
+            _ => panic!("tools must be an array"),
+        };
+        assert_eq!(tools.len(), 1);
+        assert_eq!(
+            tools[0].get("name").unwrap().as_str(),
+            Some("diorama_generate")
+        );
+    }
+
+    #[test]
+    fn notifications_are_never_answered() {
+        assert!(rpc(r#"{"jsonrpc":"2.0","method":"notifications/initialized"}"#).is_none());
+        assert!(rpc(
+            r#"{"jsonrpc":"2.0","method":"notifications/cancelled","params":{"requestId":9}}"#
+        )
+        .is_none());
+        assert!(rpc(r#"{"jsonrpc":"2.0","method":"no/such/method"}"#).is_none());
+    }
+
+    #[test]
+    fn unknown_method_and_tool_errors() {
+        let resp = rpc(r#"{"jsonrpc":"2.0","id":"x","method":"bogus"}"#).unwrap();
+        assert_eq!(
+            resp.get("error").unwrap().get("code").unwrap().as_i64(),
+            Some(-32601)
+        );
+        assert_eq!(resp.get("id").unwrap().as_str(), Some("x"));
+
+        let resp = rpc(
+            r#"{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"nope","arguments":{}}}"#,
+        )
+        .unwrap();
+        assert_eq!(
+            resp.get("error").unwrap().get("code").unwrap().as_i64(),
+            Some(-32602)
+        );
+    }
+
+    #[test]
+    fn bad_tool_arguments_become_is_error_results() {
+        for args in [
+            r#"{}"#,                                   // missing out
+            r#"{"out":"/tmp/x.glb","theme":"nope"}"#,  // bad theme
+            r#"{"out":"/tmp/x.glb","size":99}"#,       // size range
+            r#"{"out":"/tmp/x.glb","seed":-1}"#,       // seed type
+            r#"{"out":"/tmp/x.glb","surprise":true}"#, // unknown arg
+            r#"{"out":"/no/such/dir/x.glb"}"#,         // parent missing
+        ] {
+            let request = format!(
+                r#"{{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{{"name":"diorama_generate","arguments":{args}}}}}"#
+            );
+            let resp = rpc(&request).unwrap();
+            let result = resp.get("result").unwrap();
+            assert_eq!(
+                result.get("isError"),
+                Some(&Value::Bool(true)),
+                "args {args}"
+            );
+        }
+    }
+}

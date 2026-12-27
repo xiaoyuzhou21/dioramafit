@@ -1,0 +1,19 @@
+[package]
+name = "dioramafit"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+description = "Zero-dependency seeded miniature island diorama generator: one command to GLB, isometric PNG preview, and JSON manifest"
+license = "MIT"
+keywords = ["diorama", "procedural", "gltf", "glb", "voxel"]
+categories = ["command-line-utilities", "game-development"]
+
+# Intentionally zero dependencies: GLB, PNG (fixed-Huffman DEFLATE),
+# JSON, and the MCP stdio server are all hand-written on top of std.
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"
