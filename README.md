@@ -36,6 +36,8 @@ irm https://raw.githubusercontent.com/xiaoyuzhou21/dioramafit/main/install.ps1 |
 
 > 请帮我安装 dioramafit：从 https://github.com/xiaoyuzhou21/dioramafit 的最新 Release 下载适合我系统的版本，校验 SHA256，装到 PATH 并运行 `dioramafit --version` 验证，装好告诉我怎么用（一句话：种子生成微缩岛屿：`dioramafit --seed 42 --theme harbor-night`）。
 
+有 Rust 工具链也可以从 [crates.io](https://crates.io/crates/dioramafit) 装：`cargo install dioramafit`。
+
 ## 它能做什么
 
 - **种子生成**：一个整数种子即可确定性地生成一座微缩岛屿——地形、水面、建筑、树木与小物件排布在一张小网格上。

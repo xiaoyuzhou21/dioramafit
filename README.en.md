@@ -36,6 +36,8 @@ irm https://raw.githubusercontent.com/xiaoyuzhou21/dioramafit/main/install.ps1 |
 
 > Please install dioramafit for me: download the build for my OS from the latest Release at https://github.com/xiaoyuzhou21/dioramafit, verify its SHA256, put it on my PATH, run `dioramafit --version` to verify, then tell me how to use it (in one line: generate a miniature island from a seed: `dioramafit --seed 42 --theme harbor-night`).
 
+With a Rust toolchain, install from [crates.io](https://crates.io/crates/dioramafit): `cargo install dioramafit`.
+
 ## What it does
 
 - **Seeded generation**: a single integer seed deterministically lays out a miniature island — terrain, water, buildings, trees, and props arranged on a small grid.
