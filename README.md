@@ -32,7 +32,7 @@ Windows PowerShell：
 irm https://raw.githubusercontent.com/xiaoyuzhou21/dioramafit/main/install.ps1 | iex
 ```
 
-**不想用命令行？** 有[桌面 App](https://github.com/xiaoyuzhou21/dioramafit/releases/tag/app-v0.1.0)：填种子选主题点一下生成（macOS 双架构 / Windows / Linux，未签名，首次打开方式见 Release 说明）。
+**不想用命令行？** 有[桌面 App](https://github.com/xiaoyuzhou21/dioramafit/releases/tag/v0.1.4)：填种子选主题点一下生成（macOS 双架构 / Windows / Linux，未签名，首次打开方式见 Release 说明）。
 
 
 > 不放心 `curl | sh` 很正常：脚本很短，先打开 [install.sh](install.sh) 看完再跑，或者到 [Releases](https://github.com/xiaoyuzhou21/dioramafit/releases) 手动下载对应系统的包并核对 `SHA256SUMS.txt`。装好后运行 `dioramafit --version` 验证。
@@ -54,28 +54,31 @@ irm https://raw.githubusercontent.com/xiaoyuzhou21/dioramafit/main/install.ps1 |
 
 ## 安装
 
-从 [Releases](https://github.com/xiaoyuzhou21/dioramafit/releases) 页面下载预编译二进制（当前版本：**v0.1.3**）。v0.1.3 的发布资产如下：
+从 [Releases](https://github.com/xiaoyuzhou21/dioramafit/releases) 页面下载预编译二进制（当前版本：**v0.1.4**）。v0.1.4 的发布资产如下：
 
 | 平台 | 资产文件 |
 | --- | --- |
-| Linux（x86_64） | `dioramafit-v0.1.3-linux-x86_64.tar.gz` |
-| Linux（arm64） | `dioramafit-v0.1.3-linux-arm64.tar.gz` |
-| macOS（Apple Silicon，arm64） | `dioramafit-v0.1.3-macos-arm64.tar.gz` |
-| macOS（Intel，x86_64） | `dioramafit-v0.1.3-macos-x86_64.tar.gz` |
-| Windows（x86_64） | `dioramafit-v0.1.3-windows-x86_64.zip` |
+| Linux（x86_64） | `dioramafit-v0.1.4-linux-x86_64.tar.gz` |
+| Linux（arm64） | `dioramafit-v0.1.4-linux-arm64.tar.gz` |
+| macOS（Apple Silicon，arm64） | `dioramafit-v0.1.4-macos-arm64.tar.gz` |
+| macOS（Intel，x86_64） | `dioramafit-v0.1.4-macos-x86_64.tar.gz` |
+| Windows（x86_64） | `dioramafit-v0.1.4-windows-x86_64.zip` |
+| 桌面 App（macOS） | `dioramafit_0.1.4_aarch64.dmg` / `dioramafit_0.1.4_x64.dmg` |
+| 桌面 App（Windows） | `dioramafit_0.1.4_x64-setup.exe` / `dioramafit_0.1.4_x64_en-US.msi` |
+| 桌面 App（Linux） | `dioramafit_0.1.4_amd64.deb` / `dioramafit_0.1.4_amd64.AppImage` |
 | 离线演示页 | `dioramafit-demo.html` |
 | 校验和 | `SHA256SUMS.txt` |
 
-每个压缩包内含一个同名文件夹（例如 `dioramafit-v0.1.3-linux-x86_64/`），里面是 `dioramafit` 二进制（Windows 为 `dioramafit.exe`）及 LICENSE 与中英 README。Linux/macOS 上：
+每个压缩包内含一个同名文件夹（例如 `dioramafit-v0.1.4-linux-x86_64/`），里面是 `dioramafit` 二进制（Windows 为 `dioramafit.exe`）及 LICENSE 与中英 README。Linux/macOS 上：
 
 ```bash
-tar -xzf dioramafit-v0.1.3-linux-x86_64.tar.gz
-cd dioramafit-v0.1.3-linux-x86_64
+tar -xzf dioramafit-v0.1.4-linux-x86_64.tar.gz
+cd dioramafit-v0.1.4-linux-x86_64
 chmod +x ./dioramafit
 ./dioramafit --version
 ```
 
-（压缩包与文件夹名换成你平台的那份。）Windows 上解压 `dioramafit-v0.1.3-windows-x86_64.zip`，运行解压文件夹内的 `dioramafit.exe`。下载后可在资产所在目录用 `sha256sum -c SHA256SUMS.txt`（macOS：`shasum -a 256 -c SHA256SUMS.txt`）校验。`dioramafit-demo.html` 是自包含的离线演示页，用浏览器打开即可，无需安装（源码：[`demo/index.html`](demo/index.html)）。
+（压缩包与文件夹名换成你平台的那份。）Windows 上解压 `dioramafit-v0.1.4-windows-x86_64.zip`，运行解压文件夹内的 `dioramafit.exe`。下载后可在资产所在目录用 `sha256sum -c SHA256SUMS.txt`（macOS：`shasum -a 256 -c SHA256SUMS.txt`）校验。`dioramafit-demo.html` 是自包含的离线演示页，用浏览器打开即可，无需安装（源码：[`demo/index.html`](demo/index.html)）。
 
 也可以用 Rust 工具链从源码构建：
 

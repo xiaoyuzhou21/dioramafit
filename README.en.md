@@ -35,7 +35,7 @@ Windows PowerShell:
 irm https://raw.githubusercontent.com/xiaoyuzhou21/dioramafit/main/install.ps1 | iex
 ```
 
-**No command line?** Grab the [desktop app](https://github.com/xiaoyuzhou21/dioramafit/releases/tag/app-v0.1.0): type a seed, pick a theme, click (macOS both archs / Windows / Linux, unsigned — see release notes for first-open steps).
+**No command line?** Grab the [desktop app](https://github.com/xiaoyuzhou21/dioramafit/releases/tag/v0.1.4): type a seed, pick a theme, click (macOS both archs / Windows / Linux, unsigned — see release notes for first-open steps).
 
 
 > Wary of `curl | sh`? Fair. The script is short — read [install.sh](install.sh) first, or grab the package for your OS from [Releases](https://github.com/xiaoyuzhou21/dioramafit/releases) and check it against `SHA256SUMS.txt`. Verify with `dioramafit --version`.
@@ -57,28 +57,31 @@ With a Rust toolchain, install from [crates.io](https://crates.io/crates/diorama
 
 ## Install
 
-Download a prebuilt binary from the [Releases](https://github.com/xiaoyuzhou21/dioramafit/releases) page (current version: **v0.1.3**). The v0.1.3 release assets are:
+Download a prebuilt binary from the [Releases](https://github.com/xiaoyuzhou21/dioramafit/releases) page (current version: **v0.1.4**). The v0.1.4 release assets are:
 
 | Platform | Asset |
 | --- | --- |
-| Linux (x86_64) | `dioramafit-v0.1.3-linux-x86_64.tar.gz` |
-| Linux (arm64) | `dioramafit-v0.1.3-linux-arm64.tar.gz` |
-| macOS (Apple Silicon, arm64) | `dioramafit-v0.1.3-macos-arm64.tar.gz` |
-| macOS (Intel, x86_64) | `dioramafit-v0.1.3-macos-x86_64.tar.gz` |
-| Windows (x86_64) | `dioramafit-v0.1.3-windows-x86_64.zip` |
+| Linux (x86_64) | `dioramafit-v0.1.4-linux-x86_64.tar.gz` |
+| Linux (arm64) | `dioramafit-v0.1.4-linux-arm64.tar.gz` |
+| macOS (Apple Silicon, arm64) | `dioramafit-v0.1.4-macos-arm64.tar.gz` |
+| macOS (Intel, x86_64) | `dioramafit-v0.1.4-macos-x86_64.tar.gz` |
+| Windows (x86_64) | `dioramafit-v0.1.4-windows-x86_64.zip` |
+| Desktop app (macOS) | `dioramafit_0.1.4_aarch64.dmg` / `dioramafit_0.1.4_x64.dmg` |
+| Desktop app (Windows) | `dioramafit_0.1.4_x64-setup.exe` / `dioramafit_0.1.4_x64_en-US.msi` |
+| Desktop app (Linux) | `dioramafit_0.1.4_amd64.deb` / `dioramafit_0.1.4_amd64.AppImage` |
 | Offline demo page | `dioramafit-demo.html` |
 | Checksums | `SHA256SUMS.txt` |
 
-Each archive contains a folder (for example `dioramafit-v0.1.3-linux-x86_64/`) holding the `dioramafit` binary (`dioramafit.exe` on Windows) plus LICENSE and the READMEs. On Linux/macOS:
+Each archive contains a folder (for example `dioramafit-v0.1.4-linux-x86_64/`) holding the `dioramafit` binary (`dioramafit.exe` on Windows) plus LICENSE and the READMEs. On Linux/macOS:
 
 ```bash
-tar -xzf dioramafit-v0.1.3-linux-x86_64.tar.gz
-cd dioramafit-v0.1.3-linux-x86_64
+tar -xzf dioramafit-v0.1.4-linux-x86_64.tar.gz
+cd dioramafit-v0.1.4-linux-x86_64
 chmod +x ./dioramafit
 ./dioramafit --version
 ```
 
-(Use your platform's archive and folder names.) On Windows, unzip `dioramafit-v0.1.3-windows-x86_64.zip` and run `dioramafit.exe` inside the extracted folder. Verify downloads against `SHA256SUMS.txt` with `sha256sum -c SHA256SUMS.txt` (macOS: `shasum -a 256 -c SHA256SUMS.txt`) in the folder containing the downloaded assets. `dioramafit-demo.html` is a self-contained offline demo page — open it in a browser, no install needed (source: [`demo/index.html`](demo/index.html)).
+(Use your platform's archive and folder names.) On Windows, unzip `dioramafit-v0.1.4-windows-x86_64.zip` and run `dioramafit.exe` inside the extracted folder. Verify downloads against `SHA256SUMS.txt` with `sha256sum -c SHA256SUMS.txt` (macOS: `shasum -a 256 -c SHA256SUMS.txt`) in the folder containing the downloaded assets. `dioramafit-demo.html` is a self-contained offline demo page — open it in a browser, no install needed (source: [`demo/index.html`](demo/index.html)).
 
 Or build from source with a Rust toolchain:
 
