@@ -2,6 +2,14 @@
 
 # dioramafit
 
+> 🧭 **One entry point**: this tool is now collected under
+> [vetkit](https://github.com/xiaoyuzhou21/vetkit) (one binary + one MCP server +
+> one routing Skill, with the full tool index and install guide).
+> This repo stays and remains usable; maintenance is now a slower weekly pass —
+> bug fixes and real-world reports still welcome. Main line:
+> [pipefit](https://github.com/xiaoyuzhou21/pipefit) · Featured:
+> [unpackvet](https://github.com/xiaoyuzhou21/unpackvet).
+
 **One seed in, a tiny island diorama out** — a zero-dependency Rust CLI that procedurally generates a miniature island scene and writes it as a GLB model, an isometric PNG preview, and a JSON summary, with MCP and SKILL support for AI agents.
 
 ```bash
