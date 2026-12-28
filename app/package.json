@@ -1,1 +1,1 @@
-{"description":"dioramafit 桌面 App（Tauri v2）。前端是纯 HTML/CSS/JS、没有构建步骤；这个 package.json 只用来拿 Tauri CLI。","devDependencies":{"@tauri-apps/cli":"^2.0.0"},"name":"dioramafit-app","private":true,"scripts":{"build":"tauri build","dev":"tauri dev","tauri":"tauri"},"version":"0.1.0"}
+{"description": "dioramafit 桌面 App（Tauri v2）。前端是纯 HTML/CSS/JS、没有构建步骤；这个 package.json 只用来拿 Tauri CLI。", "devDependencies": {"@tauri-apps/cli": "^2.0.0"}, "name": "dioramafit-app", "private": true, "scripts": {"build": "tauri build", "dev": "tauri dev", "tauri": "tauri"}, "version": "0.1.4"}

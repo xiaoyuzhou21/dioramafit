@@ -1,6 +1,6 @@
 [package]
 name = "dioramafit-app"
-version = "0.1.0"
+version = "0.1.4"
 description = "Desktop app for dioramafit: seeded miniature island dioramas (GLB + PNG)"
 edition = "2021"
 license = "MIT"
