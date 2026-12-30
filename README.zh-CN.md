@@ -13,10 +13,27 @@
 dioramafit --seed 42 --theme harbor-night -o city.glb --preview city.png --json
 ```
 
-![夜港主题微缩岛屿预览](docs/harbor-night-seed42.png)
-![白日森林主题微缩岛屿预览](docs/forest-day-seed42.png)
-![沙漠主题微缩岛屿预览](docs/desert-seed42.png)
-![秋日主题微缩岛屿预览](docs/autumn-seed42.png)
+![夜港种子 2026](docs/gallery/harbor-night-seed2026.png)
+
+## 画廊：一颗种子，一座岛
+
+换种子、换主题，就是另一座岛。下面每张图都是一条命令生成的，种子写在图注里，你可以原样复现：
+
+| 夜港 · 种子 888 | 森林白日 · 种子 888 |
+| --- | --- |
+| ![夜港种子888](docs/gallery/harbor-night-seed888.png) | ![森林种子888](docs/gallery/forest-day-seed888.png) |
+| 沙漠绿洲 · 种子 7 | 雪原 · 种子 888 |
+| ![沙漠种子7](docs/gallery/desert-seed7.png) | ![雪原种子888](docs/gallery/snow-seed888.png) |
+| 秋日枫红 · 种子 42 | 森林白日 · 种子 2026 |
+| ![秋日种子42](docs/gallery/autumn-seed42.png) | ![森林种子2026](docs/gallery/forest-day-seed2026.png) |
+| 雪原 · 种子 7 | 秋日枫红 · 种子 888 |
+| ![雪原种子7](docs/gallery/snow-seed7.png) | ![秋日种子888](docs/gallery/autumn-seed888.png) |
+
+复现任意一张（以夜港 888 为例，画廊图为 `--size 15`，主图为 `--size 11`）：
+
+```bash
+dioramafit --seed 888 --theme harbor-night --size 15 -o island.glb --preview island.png
+```
 
 ## 安装（一键 / 让 AI 装 / 手动）
 

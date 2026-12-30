@@ -16,10 +16,27 @@
 dioramafit --seed 42 --theme harbor-night -o city.glb --preview city.png --json
 ```
 
-![Harbor at night diorama preview](docs/harbor-night-seed42.png)
-![Forest day diorama preview](docs/forest-day-seed42.png)
-![Desert diorama preview](docs/desert-seed42.png)
-![Autumn diorama preview](docs/autumn-seed42.png)
+![Harbor night, seed 2026](docs/gallery/harbor-night-seed2026.png)
+
+## Gallery: one seed, one island
+
+Change the seed or the theme and you get a different island. Every image below came from a single command, and the seed is in the caption so you can reproduce it exactly:
+
+| Harbor night · seed 888 | Forest day · seed 888 |
+| --- | --- |
+| ![Harbor seed 888](docs/gallery/harbor-night-seed888.png) | ![Forest seed 888](docs/gallery/forest-day-seed888.png) |
+| Desert oasis · seed 7 | Snow · seed 888 |
+| ![Desert seed 7](docs/gallery/desert-seed7.png) | ![Snow seed 888](docs/gallery/snow-seed888.png) |
+| Autumn maple · seed 42 | Forest day · seed 2026 |
+| ![Autumn seed 42](docs/gallery/autumn-seed42.png) | ![Forest seed 2026](docs/gallery/forest-day-seed2026.png) |
+| Snow · seed 7 | Autumn maple · seed 888 |
+| ![Snow seed 7](docs/gallery/snow-seed7.png) | ![Autumn seed 888](docs/gallery/autumn-seed888.png) |
+
+Reproduce any of them (harbor 888 shown; gallery images use `--size 15`, the hero uses `--size 11`):
+
+```bash
+dioramafit --seed 888 --theme harbor-night --size 15 -o island.glb --preview island.png
+```
 
 ## Install (one line / let your AI do it / manual)
 
